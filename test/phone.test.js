@@ -42,8 +42,8 @@ test('the phone welcome screen leads to signing up, signing in and help that nee
   }
   // The same numbers as the chat gives, so one cannot be changed without the other
   const numbers = (html, kind) => [...html.matchAll(new RegExp(`href="(tel:[+\\d]+)" class="${kind}`, 'g'))].map(match => match[1]);
-  assert.equal(numbers(home, 'help-now-call').length, 3);
-  assert.deepEqual(numbers(home, 'help-now-call'), numbers(read('chat.html'), 'help-link'));
+  assert.equal(numbers(home, 'call-card').length, 3);
+  assert.deepEqual(numbers(home, 'call-card'), numbers(read('chat.html'), 'help-link'));
 });
 
 test('every link on the phone home screen leads somewhere', () => {
@@ -87,7 +87,7 @@ test('the one-question check-in needs a sign-in, picks no answer itself and offe
   assert.equal([...page.matchAll(/<input type="radio" name="answer" value="[1-4]">/g)].length, 4, 'four answers, none ticked');
   assert.match(page, /id="next" disabled/, 'nothing moves on until she has chosen');
   const numbers = (html, kind) => [...html.matchAll(new RegExp(`href="(tel:[+\\d]+)" class="${kind}`, 'g'))].map(match => match[1]);
-  assert.deepEqual(numbers(page, 'checkin-call"'), numbers(read('chat.html'), 'help-link'));
+  assert.deepEqual(numbers(page, 'call-card'), numbers(read('chat.html'), 'help-link'));
   // The questions, scoring and result are the shared ones, and nothing of its own
   assert.match(script, /import \{ EPDS_LENGTH, EPDS_QUESTIONS, buildEpdsResults \} from '\.\.\/chat-logic\.js'/);
   assert.match(script, /createRecorder/, 'a finished check-in is saved to the account, as the privacy policy says');

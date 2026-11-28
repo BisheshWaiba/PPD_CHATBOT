@@ -440,6 +440,117 @@ body[data-require-auth]:not(.auth-ready) {
   color: var(--on-dark-soft);
 }
 
+/* The helplines as big buttons to call: the phone help screen, and the check-in's */
+.call-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px 24px;
+}
+
+.call-hint {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.call-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 24px;
+  background: var(--ink);
+  color: var(--on-dark);
+}
+
+.call-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--plum-card);
+}
+
+.call-card .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.call-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--on-dark-soft);
+}
+
+.call-text strong {
+  font-size: 21px;
+  color: var(--on-dark);
+}
+
+/* The first one, free and open to everyone, stands out */
+.call-card.is-first {
+  padding: 18px;
+  background: var(--berry);
+  color: #FFFFFF;
+}
+
+.call-card.is-first .call-icon {
+  width: 56px;
+  height: 56px;
+  background: #FFFFFF;
+  color: var(--berry-dark);
+}
+
+.call-card.is-first .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.call-card.is-first .call-text {
+  font-size: 14px;
+  color: #FFFFFF;
+}
+
+.call-card.is-first strong {
+  font-family: var(--display);
+  font-size: 34px;
+  line-height: 1;
+  color: #FFFFFF;
+}
+
+/* A short screen: all three numbers still in view */
+@media (max-height: 600px) {
+  .call-list {
+    gap: 8px;
+    padding: 10px 16px 16px;
+  }
+
+  .call-card,
+  .call-card.is-first {
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 20px;
+  }
+
+  .call-card .call-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .call-card.is-first strong {
+    font-size: 28px;
+  }
+}
+
 /* Responsive */
 @media (max-width: 600px) {
   .container {

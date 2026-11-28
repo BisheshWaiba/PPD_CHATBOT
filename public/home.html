@@ -1281,9 +1281,18 @@
           display: flex;
           flex-direction: column;
           gap: 10px;
-          padding: 12px 24px 24px;
+          padding: 30px 24px 24px;
           border-radius: 0 0 32px 32px;
           background: var(--blush);
+        }
+
+        /* Before signing in there is a Back link on top. Afterwards the tabs do that job. */
+        html:not(.signed-in) .help-now-head {
+          padding-top: 12px;
+        }
+
+        html.signed-in .help-now-back {
+          display: none;
         }
 
         .help-now-back,
@@ -1311,51 +1320,6 @@
           line-height: 1.5;
         }
 
-        .help-now-list {
-          display: flex;
-          flex-direction: column;
-          gap: 12px;
-          padding: 18px 20px 24px;
-        }
-
-        .help-now-call {
-          display: flex;
-          align-items: center;
-          gap: 16px;
-          padding: 16px 18px;
-          border-radius: 24px;
-          background: var(--ink);
-          color: var(--on-dark);
-        }
-
-        .help-now-call.is-first {
-          background: var(--berry);
-          color: #FFFFFF;
-        }
-
-        .help-now-call .icon {
-          flex: none;
-          width: 26px;
-          height: 26px;
-        }
-
-        .help-now-call span {
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
-          font-size: 14px;
-          line-height: 1.35;
-        }
-
-        .help-now-call strong {
-          font-size: 22px;
-        }
-
-        .help-now-call.is-first strong {
-          font-family: var(--display);
-          font-size: 34px;
-          line-height: 1.05;
-        }
       }
 
       /* A short phone: tighter, so the buttons are on screen without scrolling */
@@ -1397,6 +1361,60 @@
 
         .welcome-actions > a {
           min-height: 48px;
+        }
+
+        /* Help: all three numbers above the tabs */
+        .help-now-head {
+          gap: 8px;
+          padding: 18px 24px;
+        }
+
+        .help-now-head h2 {
+          font-size: 30px;
+        }
+
+        .help-now-head p {
+          font-size: 15px;
+          line-height: 1.45;
+        }
+
+        .help-now .call-list {
+          gap: 10px;
+          padding-top: 14px;
+        }
+      }
+
+      /* A very short one: a tighter help screen */
+      @media (max-width: 600px) and (max-height: 600px) {
+        .help-now-head {
+          gap: 6px;
+          padding: 16px 20px;
+        }
+
+        html:not(.signed-in) .help-now-head {
+          padding-top: 4px;
+        }
+
+        .help-now-head h2 {
+          font-size: 28px;
+        }
+
+        .help-now-head p {
+          font-size: 15px;
+          line-height: 1.4;
+        }
+
+        .help-now .call-list {
+          gap: 8px;
+          padding-top: 10px;
+        }
+
+        /* The raised button would sit on the last number */
+        .help-now:target ~ .app-tabs .tab-checkin .tab-icon {
+          width: 52px;
+          height: 30px;
+          margin-top: 0;
+          border: 0;
         }
       }
 
@@ -1445,6 +1463,33 @@
           min-height: 46px;
         }
 
+        /* Help: the words beside the numbers */
+        .help-now:target {
+          display: grid;
+          grid-template-columns: 2fr 3fr;
+        }
+
+        html.signed-in .help-now {
+          padding-bottom: 60px;
+        }
+
+        .help-now-head {
+          padding: 16px 24px;
+          border-radius: 0 32px 32px 0;
+        }
+
+        html:not(.signed-in) .help-now-head {
+          padding-top: 6px;
+        }
+
+        .help-now-head h2 {
+          font-size: 28px;
+        }
+
+        .help-now-head p {
+          font-size: 15px;
+        }
+
         /* A lower tab bar, so more of the screen is left */
         html.signed-in .app-tabs {
           padding-top: 4px;
@@ -1491,18 +1536,19 @@
         <h2 id="help-now-title">Need help now?</h2>
         <p>If you may harm yourself or your baby, contact your healthcare provider immediately or go to the nearest emergency room.</p>
       </div>
-      <div class="help-now-list">
-        <a href="tel:1166" class="help-now-call is-first">
-          <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
-          <span><strong>1166</strong> National Suicide Prevention Helpline (free from Nepal Telecom)</span>
+      <div class="call-list">
+        <p class="call-hint">Tap to call</p>
+        <a href="tel:1166" class="call-card is-first">
+          <span class="call-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>
+          <span class="call-text"><strong>1166</strong> National Suicide Prevention Helpline (free from Nepal Telecom)</span>
         </a>
-        <a href="tel:16600102005" class="help-now-call">
-          <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
-          <span><strong>1660-010-2005</strong> TPO Nepal Mental Health Helpline (toll-free, 8AM-6PM)</span>
+        <a href="tel:16600102005" class="call-card">
+          <span class="call-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>
+          <span class="call-text"><strong>1660-010-2005</strong> TPO Nepal Mental Health Helpline (toll-free, 8AM-6PM)</span>
         </a>
-        <a href="tel:+9779847386158" class="help-now-call">
-          <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
-          <span><strong>+977-9847386158</strong> CMC-Nepal Mental Health Counseling</span>
+        <a href="tel:+9779847386158" class="call-card">
+          <span class="call-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>
+          <span class="call-text"><strong>+977-9847386158</strong> CMC-Nepal Mental Health Counseling</span>
         </a>
       </div>
     </section>
