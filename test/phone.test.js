@@ -140,6 +140,18 @@ test('the bottom bar is one set of styles, and History has it with every tab lea
   assert.match(bar, /href="\/history\.html" aria-current="page"/);
 });
 
+test('the phone account screen can do everything the panels can', () => {
+  const page = read('account.html');
+  const phone = page.slice(page.indexOf('<div class="me">'), page.indexOf('<div class="container account-wrap">'));
+  for (const id of ['me-resend', 'me-download', 'me-logout', 'me-password', 'me-delete-account']) {
+    assert.ok(phone.includes(`id="${id}"`), `no ${id}`);
+  }
+  for (const link of ['/', '/privacy.html', '/terms.html', '/aboutus.html']) assert.ok(phone.includes(`href="${link}"`), `no link to ${link}`);
+  for (const target of [...phone.matchAll(/aria-controls="([a-z-]+)"/g)].map(match => match[1])) assert.ok(phone.includes(`id="${target}"`), target);
+  const script = read('js/pages/account.js');
+  for (const wired of [/wireResend\(\$\('me-resend'\)/, /wireDownload\(\$\('me-download'\)/, /wireDelete\(\$\('me-delete-account'\), \$\('me-password'\)/]) assert.match(script, wired);
+});
+
 test('a list is only hidden while the buttons that repeat it are there', () => {
   assert.match(read('chat.html'), /\.message:has\(\.quick-replies\) \.option-line\s*\{\s*display:\s*none/);
   assert.match(read('js/chatbot-client.js'), /labels\.has\(option\[1\]\)\) line\.classList\.add\('option-line'\)/);

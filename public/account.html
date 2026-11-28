@@ -201,6 +201,335 @@
           width: 100%;
         }
       }
+
+      /* The phone's account screen: only phones show it, in place of the panels (below) */
+      .me {
+        display: none;
+      }
+
+      @media screen and (max-width: 600px), screen and (max-width: 950px) and (max-height: 500px) {
+        .site-header,
+        .account-footer,
+        .account-page > .account-wrap {
+          display: none;
+        }
+
+        .account-page {
+          padding: 0;
+        }
+
+        .me {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          max-width: 560px;
+          margin: 0 auto;
+          padding: 14px 20px 24px;
+        }
+
+        .me .icon {
+          flex: none;
+          width: 22px;
+          height: 22px;
+        }
+
+        .me-bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin: 0 -8px;
+          font-size: 16px;
+          font-weight: 700;
+        }
+
+        .me-back,
+        .me-bar > span {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 44px;
+          height: 44px;
+        }
+
+        .me .me-back .icon {
+          width: 24px;
+          height: 24px;
+        }
+
+        .me-who {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 6px;
+          text-align: center;
+          overflow-wrap: anywhere;
+        }
+
+        .me-avatar {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 84px;
+          height: 84px;
+          border-radius: 50%;
+          background: var(--apricot);
+          font-family: var(--display);
+          font-size: 30px;
+          font-weight: 700;
+        }
+
+        .me-who h1 {
+          font-size: 24px;
+          line-height: 1.2;
+        }
+
+        .me-who p {
+          font-size: 15px;
+          color: var(--ink-soft);
+        }
+
+        .me .status {
+          min-height: 0;
+          margin: 0;
+          font-size: 15px;
+        }
+
+        .me .status:empty {
+          display: none;
+        }
+
+        /* One card of rows */
+        .me-card {
+          border: 1px solid var(--line);
+          border-radius: 22px;
+          background: var(--surface);
+        }
+
+        .me-row {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          width: 100%;
+          min-height: 60px;
+          padding: 8px 16px;
+          border: 0;
+          background: transparent;
+          color: var(--ink);
+          text-align: left;
+          font-size: 16px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        .me-card > .me-row:not(:first-child) {
+          border-top: 1px solid var(--line);
+        }
+
+        .me-row > span:first-of-type {
+          flex: 1;
+        }
+
+        .me-row:disabled {
+          cursor: default;
+        }
+
+        .me .me-go {
+          width: 18px;
+          height: 18px;
+          stroke-width: 2.4;
+        }
+
+        .me-row[aria-expanded="true"] .me-go {
+          transform: rotate(90deg);
+        }
+
+        .me-pill {
+          padding: 4px 10px;
+          border-radius: 999px;
+          background: var(--amber-bg);
+          color: var(--amber-ink);
+          font-size: 13px;
+          font-weight: 700;
+        }
+
+        .me-pill.is-yes {
+          background: var(--sage-bg);
+          color: var(--sage-ink);
+        }
+
+        .me-more {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          padding: 4px 16px 16px;
+          font-size: 15px;
+          line-height: 1.55;
+          color: var(--ink-soft);
+        }
+
+        .me-card > .status {
+          padding: 0 16px 12px;
+        }
+
+        .me-more dl {
+          display: grid;
+          grid-template-columns: max-content 1fr;
+          gap: 4px 16px;
+          margin: 0;
+        }
+
+        .me-more dd {
+          margin: 0;
+          font-weight: 600;
+          color: var(--ink);
+        }
+
+        .me-button,
+        .me-logout {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          min-height: 48px;
+          padding: 0 20px;
+          border: 1.5px solid var(--berry);
+          border-radius: 999px;
+          background: transparent;
+          color: var(--berry-dark);
+          font-size: 16px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+
+        .me-logout {
+          min-height: 52px;
+          border: 2px solid var(--ink);
+          color: var(--ink);
+        }
+
+        .me-button.is-armed {
+          border-color: var(--berry-dark);
+          background: var(--berry-dark);
+          color: #FFFFFF;
+        }
+
+        .me-delete {
+          align-self: center;
+          min-height: 44px;
+          padding: 0 20px;
+          border: 0;
+          background: transparent;
+          color: var(--berry-dark);
+          font-size: 15px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+
+        .me-danger {
+          padding: 18px;
+          border: 1px solid #E3A9B9;
+          border-radius: 22px;
+          background: var(--surface);
+        }
+
+        .me-danger label {
+          font-weight: 600;
+          color: var(--ink);
+        }
+
+        .me-danger input {
+          width: 100%;
+          min-width: 0;
+          height: 52px;
+          padding: 0 16px;
+          border: 1.5px solid #8E7A98;
+          border-radius: 16px;
+          background: var(--surface);
+          color: var(--ink);
+          font-size: 16px;
+        }
+
+        .me-note {
+          text-align: center;
+          font-size: 13px;
+          color: var(--muted);
+        }
+      }
+
+      /* A short phone: tighter, so the whole screen is in view */
+      @media screen and (max-width: 600px) and (max-height: 760px) {
+        .me {
+          gap: 10px;
+          padding-top: 6px;
+          padding-bottom: 12px;
+        }
+
+        .me-who {
+          gap: 2px;
+        }
+
+        .me-avatar {
+          width: 56px;
+          height: 56px;
+          font-size: 21px;
+        }
+
+        .me-who h1 {
+          font-size: 21px;
+        }
+
+        .me-row {
+          min-height: 48px;
+          padding-top: 4px;
+          padding-bottom: 4px;
+          font-size: 15px;
+        }
+
+        .me-logout {
+          min-height: 48px;
+        }
+      }
+
+      /* Sideways: who you are and the buttons on the left, the rows on the right */
+      @media screen and (max-width: 950px) and (max-height: 500px) {
+        .me {
+          display: grid;
+          grid-template-columns: 2fr 3fr;
+          grid-template-areas:
+            "bar    bar"
+            "load   load"
+            "who    card"
+            "out    card"
+            "delete card"
+            "danger card"
+            "note   note";
+          grid-template-rows: auto auto auto auto auto 1fr auto;
+          align-items: start;
+          gap: 8px 20px;
+          max-width: 860px;
+        }
+
+        .me-bar { grid-area: bar; }
+        .me > .status { grid-area: load; }
+        .me-who { grid-area: who; }
+        .me-card { grid-area: card; }
+        .me-logout { grid-area: out; }
+        .me-delete { grid-area: delete; justify-self: center; }
+        .me-danger { grid-area: danger; }
+        .me-note { grid-area: note; }
+
+        .me-avatar {
+          width: 56px;
+          height: 56px;
+          font-size: 21px;
+        }
+
+        .me-row {
+          min-height: 46px;
+          padding-top: 4px;
+          padding-bottom: 4px;
+        }
+      }
     </style>
   </head>
   <body data-require-auth>
@@ -211,6 +540,14 @@
         <circle cx="18" cy="18" r="8.5" fill="none" stroke="#FCE3D0" stroke-width="3"/>
         <circle cx="18" cy="18" r="2.8" fill="#FCE3D0"/>
       </symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+      <symbol id="i-terms" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12h6M9 16h6"/></symbol>
+      <symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
     </svg>
 
     <header class="site-header">
@@ -237,6 +574,61 @@
     </header>
 
     <main class="account-page">
+      <!-- The phone's account screen. /js/pages/account.js fills it and the panels below alike. -->
+      <div class="me">
+        <div class="me-bar">
+          <a href="/" class="me-back" aria-label="Back to home"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></a>
+          <p>My account</p>
+          <span></span>
+        </div>
+
+        <div class="me-who">
+          <span class="me-avatar" id="me-initials" aria-hidden="true"></span>
+          <h1 id="me-name">…</h1>
+          <p id="me-email"></p>
+        </div>
+        <p id="me-load-status" class="status" role="status"></p>
+
+        <div class="me-card">
+          <button type="button" class="me-row" id="me-verify-row" aria-expanded="false" aria-controls="me-verify" disabled><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span>Confirm my email</span><span class="me-pill" id="me-verified">…</span></button>
+          <div class="me-more" id="me-verify" hidden>
+            <p>Confirming your email lets you choose a new password by email if you ever forget yours. Without it, nobody can reset your password.</p>
+            <button type="button" class="me-button" id="me-resend">Send me a confirmation email</button>
+            <p id="me-verify-status" class="status" role="status"></p>
+          </div>
+
+          <button type="button" class="me-row" aria-expanded="false" aria-controls="me-kept"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg><span>What we keep about you</span><svg class="icon me-go" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="me-more" id="me-kept" hidden>
+            <dl>
+              <dt>Account created</dt><dd id="me-created">…</dd>
+              <dt>Saved chats</dt><dd id="me-chats">…</dd>
+            </dl>
+            <p>Your name and email, and the text of your chats and check-ins, so you can read them again in your history. Your password is never stored in a readable form.</p>
+            <p>When the AI conversation is switched on, the latest messages are sent to the AI provider (Anthropic) to write each reply, as the chat's welcome message explains.</p>
+            <p id="me-retention" hidden></p>
+          </div>
+
+          <button type="button" class="me-row" id="me-download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Download my data</span><svg class="icon me-go" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <p id="me-download-status" class="status" role="status"></p>
+
+          <a href="/privacy.html" class="me-row"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>Privacy policy</span><svg class="icon me-go" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+          <a href="/terms.html" class="me-row"><svg class="icon" aria-hidden="true"><use href="#i-terms"/></svg><span>Terms of use</span><svg class="icon me-go" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+          <a href="/aboutus.html" class="me-row"><svg class="icon" aria-hidden="true"><use href="#i-about"/></svg><span>About Sutkeri</span><svg class="icon me-go" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+        </div>
+
+        <button type="button" class="me-logout" id="me-logout">Log out</button>
+        <button type="button" class="me-delete" aria-expanded="false" aria-controls="me-danger">Delete my account</button>
+        <div class="me-more me-danger" id="me-danger" hidden>
+          <p>This permanently deletes your account and every saved chat. It cannot be undone, and you will be signed out everywhere. If you want a copy first, download your data above.</p>
+          <label for="me-password">Your password, to confirm</label>
+          <input type="password" id="me-password" autocomplete="current-password">
+          <button type="button" class="me-button" id="me-delete-account">Delete my account</button>
+          <p id="me-delete-status" class="status" role="status"></p>
+        </div>
+
+        <p class="me-note">Sutkeri is not a substitute for professional medical advice.</p>
+      </div>
+
       <div class="container account-wrap">
         <div class="account-intro">
           <h1>Account &amp; privacy</h1>
