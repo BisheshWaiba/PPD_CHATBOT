@@ -758,16 +758,21 @@
         }
       }
 
-      /* The welcome screen and its help screen: only on phones, only before signing in */
+      /* The phone screens: welcome (before signing in), the app home and its pages (after), and
+         help (both). Hidden everywhere else. */
       .welcome,
-      .help-now {
+      .help-now,
+      .app-topic,
+      .app-home,
+      .app-tabs {
         display: none;
       }
 
       @media (max-width: 600px), (max-width: 950px) and (max-height: 500px) {
-        html:not(.signed-in) body > header,
-        html:not(.signed-in) body > main,
-        html:not(.signed-in) body > footer {
+        /* A phone gets those screens instead of the page below */
+        body > header,
+        body > main,
+        body > footer {
           display: none;
         }
 
@@ -908,16 +913,368 @@
           padding: 6px 10px;
         }
 
-        /* "Need help now?" opens this in place of the welcome screen. No sign-in, no script:
+        /* "Need help now?" opens this in place of the screen it was on. No sign-in, no script:
            the address ends in #help-now, so the phone's Back button closes it */
-        html:not(.signed-in) .help-now:target {
+        .help-now:target {
           display: block;
           min-height: 100vh;
           min-height: 100dvh;
         }
 
-        html:not(.signed-in) .help-now:target ~ .welcome {
+        .help-now:target ~ .welcome,
+        .help-now:target ~ .app-home {
           display: none;
+        }
+
+        html.signed-in .help-now {
+          padding-bottom: 96px;
+        }
+
+        /* The app home, with the bar of tabs fixed under it */
+        html.signed-in .app-home {
+          display: block;
+          padding-bottom: 112px;
+        }
+
+        .app-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          max-width: 560px;
+          margin: 0 auto;
+          padding: 16px 20px 0;
+        }
+
+        .app-logo {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-family: var(--display);
+          font-size: 22px;
+          font-weight: 700;
+        }
+
+        .app-logo svg {
+          width: 34px;
+          height: 34px;
+        }
+
+        .app-account {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 44px;
+          height: 44px;
+          border-radius: 50%;
+          background: var(--apricot);
+          font-size: 15px;
+          font-weight: 700;
+        }
+
+        .app-body {
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+          max-width: 560px;
+          margin: 0 auto;
+          padding: 18px 20px 0;
+        }
+
+        .app-body h1 {
+          font-size: 30px;
+          line-height: 1.15;
+          overflow-wrap: anywhere;
+        }
+
+        .app-hello p {
+          margin-top: 4px;
+          color: var(--ink-soft);
+        }
+
+        .app-checkin {
+          position: relative;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+          padding: 22px;
+          border-radius: 28px;
+          background: var(--ink);
+          color: var(--on-dark);
+        }
+
+        .app-checkin > :not(.app-arcs) {
+          position: relative;
+        }
+
+        .app-arcs {
+          position: absolute;
+          right: -40px;
+          bottom: -50px;
+          width: 170px;
+          height: 170px;
+        }
+
+        .app-checkin h2 {
+          font-size: 25px;
+          line-height: 1.15;
+        }
+
+        .app-checkin p {
+          font-size: 15px;
+          color: var(--on-dark-soft);
+        }
+
+        .app-checkin a {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          min-height: 50px;
+          margin-top: 6px;
+          padding: 0 24px;
+          border-radius: 999px;
+          background: var(--apricot);
+          color: var(--ink);
+          font-weight: 700;
+        }
+
+        .app-checkin a:focus-visible {
+          outline-color: var(--apricot-light);
+        }
+
+        .app-tiles,
+        .app-topics {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 12px;
+        }
+
+        .app-tile {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          padding: 16px;
+          border: 1px solid var(--line);
+          border-radius: 22px;
+          background: var(--surface);
+        }
+
+        .app-tile-icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 40px;
+          height: 40px;
+          border-radius: 14px;
+          background: var(--blush);
+          color: var(--berry-dark);
+        }
+
+        .app-tile strong,
+        .app-tile small {
+          display: block;
+        }
+
+        .app-tile small {
+          font-size: 13px;
+          color: var(--muted);
+        }
+
+        .app-score {
+          display: none;
+          font-family: var(--display);
+          font-size: 32px;
+          font-weight: 700;
+          line-height: 40px;
+        }
+
+        .app-score i {
+          font-size: 17px;
+          font-style: normal;
+        }
+
+        .app-last.has-result {
+          border-color: transparent;
+          background: var(--sage-bg);
+          color: var(--sage-ink);
+        }
+
+        .app-last.has-result.is-flag {
+          background: var(--amber-bg);
+          color: var(--amber-ink);
+        }
+
+        .app-last.has-result small {
+          color: inherit;
+        }
+
+        .app-last.has-result .app-score {
+          display: block;
+        }
+
+        .app-last.has-result .app-tile-icon {
+          display: none;
+        }
+
+        .app-learn h2 {
+          margin-bottom: 10px;
+          font-family: 'Figtree', system-ui, sans-serif;
+          font-size: 14px;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: var(--muted);
+        }
+
+        .app-topics {
+          gap: 10px;
+        }
+
+        .app-topics a {
+          display: flex;
+          align-items: center;
+          min-height: 56px;
+          padding: 8px 14px;
+          border-radius: 18px;
+          font-size: 14px;
+          font-weight: 600;
+          line-height: 1.3;
+        }
+
+        .app-topics .is-apricot { background: var(--apricot-light); }
+        .app-topics .is-lilac { background: #EBE0F2; }
+        .app-topics .is-sage { background: var(--sage-bg); }
+        .app-topics .is-blush { background: var(--blush); }
+
+        /* A page under "Learn", opened the same way as the help screen */
+        html.signed-in .app-topic:target {
+          display: block;
+          max-width: 560px;
+          min-height: 100vh;
+          min-height: 100dvh;
+          margin: 0 auto;
+          padding: 12px 24px 112px;
+        }
+
+        html.signed-in .app-topic:target ~ .app-home {
+          display: none;
+        }
+
+        .app-topic h2 {
+          margin: 8px 0 14px;
+          font-size: 28px;
+          line-height: 1.15;
+        }
+
+        .app-topic-text {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          font-size: 17px;
+          line-height: 1.55;
+        }
+
+        .app-topic-text ul {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          padding-left: 20px;
+          list-style: disc;
+        }
+
+        .app-topic-note {
+          margin: 20px 0 12px;
+          font-size: 14px;
+          color: var(--muted);
+        }
+
+        .app-topic-help {
+          display: inline-flex;
+          align-items: center;
+          min-height: 48px;
+          padding: 0 22px;
+          border-radius: 999px;
+          background: var(--blush);
+          color: var(--berry-dark);
+          font-weight: 700;
+        }
+
+        html.signed-in .app-tabs {
+          position: fixed;
+          right: 0;
+          bottom: 0;
+          left: 0;
+          z-index: 30;
+          display: grid;
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          align-items: end;
+          padding: 8px 8px calc(12px + env(safe-area-inset-bottom));
+          border-top: 1px solid var(--line);
+          background: var(--surface);
+        }
+
+        .app-tabs a {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 4px;
+          min-height: 52px;
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--muted);
+        }
+
+        .tab-icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 52px;
+          height: 30px;
+          border-radius: 999px;
+        }
+
+        .app-tabs .icon {
+          width: 22px;
+          height: 22px;
+        }
+
+        .app-tabs .tab-checkin {
+          color: var(--ink);
+        }
+
+        .tab-checkin .tab-icon {
+          box-sizing: content-box;
+          width: 56px;
+          height: 56px;
+          margin-top: -26px;
+          border: 4px solid var(--ground);
+          background: var(--berry);
+          color: #FFFFFF;
+        }
+
+        .app-tabs .tab-help {
+          color: var(--berry-dark);
+          font-weight: 700;
+        }
+
+        /* The tab you are on: Home, or Help while the help screen is open */
+        .app-tabs .tab-home {
+          color: var(--ink);
+          font-weight: 700;
+        }
+
+        .tab-home .tab-icon,
+        .help-now:target ~ .app-tabs .tab-help .tab-icon {
+          background: var(--blush);
+        }
+
+        .help-now:target ~ .app-tabs .tab-home {
+          color: var(--muted);
+          font-weight: 600;
+        }
+
+        .help-now:target ~ .app-tabs .tab-home .tab-icon {
+          background: transparent;
         }
 
         .help-now-head {
@@ -929,7 +1286,8 @@
           background: var(--blush);
         }
 
-        .help-now-back {
+        .help-now-back,
+        .app-back {
           align-self: flex-start;
           display: inline-flex;
           align-items: center;
@@ -938,7 +1296,8 @@
           font-weight: 600;
         }
 
-        .help-now-back .icon {
+        .help-now-back .icon,
+        .app-back .icon {
           transform: rotate(180deg);
         }
 
@@ -1085,6 +1444,19 @@
         .welcome-actions > a {
           min-height: 46px;
         }
+
+        /* A lower tab bar, so more of the screen is left */
+        html.signed-in .app-tabs {
+          padding-top: 4px;
+          padding-bottom: 4px;
+        }
+
+        .tab-checkin .tab-icon {
+          width: 52px;
+          height: 30px;
+          margin-top: 0;
+          border: 0;
+        }
       }
     </style>
   </head>
@@ -1105,10 +1477,14 @@
       <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
       <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
       <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2.4-3A8 8 0 1 1 21 12z"/></symbol>
+      <symbol id="i-checkin" viewBox="0 0 24 24"><path d="M9 3h6v4H9zM9 5H5v16h14V5h-4M8.5 14l2.5 2.5 4.5-5"/></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
     </svg>
 
-    <!-- Phones, before signing in: the help screen and the welcome screen stand in for the page
-         below. The help screen comes first so that, when it is open, it can hide the welcome. -->
+    <!-- Phones: these screens stand in for the page below. The help screen and the Learn pages
+         come first so that, when one is open, it can hide the screen after it. -->
     <section class="help-now" id="help-now" tabindex="-1" aria-labelledby="help-now-title">
       <div class="help-now-head">
         <a href="#" class="help-now-back"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>Back</a>
@@ -1129,6 +1505,28 @@
           <span><strong>+977-9847386158</strong> CMC-Nepal Mental Health Counseling</span>
         </a>
       </div>
+    </section>
+
+    <section class="app-topic" id="learn-what" data-topic="1" tabindex="-1">
+      <a href="#" class="app-back"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>Back</a>
+      <h2></h2>
+      <div class="app-topic-text"></div>
+      <p class="app-topic-note">General information, not a diagnosis. If you are worried about how you feel, speak with a health worker.</p>
+      <a href="#help-now" class="app-topic-help">Need help now?</a>
+    </section>
+    <section class="app-topic" id="learn-symptoms" data-topic="3" tabindex="-1">
+      <a href="#" class="app-back"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>Back</a>
+      <h2></h2>
+      <div class="app-topic-text"></div>
+      <p class="app-topic-note">General information, not a diagnosis. If you are worried about how you feel, speak with a health worker.</p>
+      <a href="#help-now" class="app-topic-help">Need help now?</a>
+    </section>
+    <section class="app-topic" id="learn-selfcare" data-topic="5" tabindex="-1">
+      <a href="#" class="app-back"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>Back</a>
+      <h2></h2>
+      <div class="app-topic-text"></div>
+      <p class="app-topic-note">General information, not a diagnosis. If you are worried about how you feel, speak with a health worker.</p>
+      <a href="#help-now" class="app-topic-help">Need help now?</a>
     </section>
 
     <div class="welcome">
@@ -1158,6 +1556,60 @@
         </div>
       </div>
     </div>
+
+    <div class="app-home">
+      <div class="app-top">
+        <p class="app-logo"><svg aria-hidden="true"><use href="#mom-mark"/></svg>Sutkeri</p>
+        <a href="/account.html" class="app-account" aria-label="My account"><span id="app-initials" aria-hidden="true"></span></a>
+      </div>
+      <div class="app-body">
+        <div class="app-hello">
+          <h1 id="app-greeting">Welcome back</h1>
+          <p>It's good to see you.</p>
+        </div>
+
+        <section class="app-checkin">
+          <svg class="app-arcs" viewBox="0 0 170 170" aria-hidden="true">
+            <circle cx="85" cy="85" r="85" fill="#3B2547"/>
+            <circle cx="85" cy="85" r="56" fill="#8E2A4C"/>
+            <circle cx="85" cy="85" r="28" fill="#B83A62"/>
+          </svg>
+          <h2>How have you been this week?</h2>
+          <p>10 short questions, in English or Nepali.</p>
+          <a href="/chat.html">Start check-in<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </section>
+
+        <div class="app-tiles">
+          <a href="/chat.html" class="app-tile">
+            <span class="app-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>
+            <span><strong>Talk to Sutkeri</strong><small>Ask or just chat</small></span>
+          </a>
+          <a href="/chat.html" class="app-tile app-last" id="app-last">
+            <span class="app-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-checkin"/></svg></span>
+            <span class="app-score"><span id="app-score"></span><i>/30</i></span>
+            <span><strong id="app-last-title">No check-in yet</strong><small id="app-last-note">Your result shows here</small></span>
+          </a>
+        </div>
+
+        <section class="app-learn">
+          <h2>Learn</h2>
+          <div class="app-topics">
+            <a href="#learn-what" class="is-apricot">Postpartum depression</a>
+            <a href="#learn-symptoms" class="is-lilac">Common symptoms</a>
+            <a href="#learn-selfcare" class="is-sage">Self-care tips</a>
+            <a href="#help-now" class="is-blush">Helplines in Nepal</a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <nav class="app-tabs" aria-label="App">
+      <a href="#" class="tab-home"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></span>Home</a>
+      <a href="/chat.html"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>Chat</a>
+      <a href="/chat.html" class="tab-checkin"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-checkin"/></svg></span>Check-in</a>
+      <a href="/history.html"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg></span>History</a>
+      <a href="#help-now" class="tab-help"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>Help</a>
+    </nav>
 
     <header class="site-header">
       <div class="container header-inner">
@@ -1413,5 +1865,6 @@
 
     <script src="/js/auth.js"></script>
     <script src="/js/pages/newsletter.js"></script>
+    <script src="/js/pages/home.js" type="module"></script>
   </body>
 </html>

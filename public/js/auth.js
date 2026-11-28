@@ -181,6 +181,9 @@
   /* ---------- Header: login buttons or the account menu ---------- */
 
   function initHeader(user) {
+    // Anything else on the page that depends on who is signed in (the phone home screen) listens
+    document.dispatchEvent(new CustomEvent('mom:auth', { detail: { user: user } }));
+
     var authButtons = document.querySelector('.auth-buttons');
     var section = document.querySelector('.profile-section');
     if (!authButtons || !section) return;

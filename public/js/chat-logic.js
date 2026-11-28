@@ -307,6 +307,19 @@ export function epdsPoints(index, answer) {
   return REVERSE_SCORED[index] ? 4 - answer : answer - 1;
 }
 
+/**
+ * The result of a finished questionnaire (ten answers, each 1 to 4), or null for anything else.
+ * flagged: the score is at or over the cut-off, or the last question (thoughts of self-harm) was
+ * answered with anything but "never", whatever the total.
+ */
+export function checkInSummary(answers) {
+  if (!Array.isArray(answers) || answers.length !== EPDS_LENGTH) return null;
+  if (!answers.every(answer => Number.isInteger(answer) && answer >= 1 && answer <= 4)) return null;
+  const points = answers.map((answer, i) => epdsPoints(i, answer));
+  const score = points.reduce((sum, p) => sum + p, 0);
+  return { score, flagged: score >= EPDS_CUTOFF || points[EPDS_LENGTH - 1] > 0 };
+}
+
 /** answers: ten numbers, each 1-4. Returns the total (0-30), whether it reaches the cut-off, and the item 10 flag. */
 export function scoreEpds(answers) {
   const score = answers.reduce((sum, answer, i) => sum + epdsPoints(i, answer), 0);

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { checkInSummary, PPD_INFO } from '../public/js/chat-logic.js';
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const read = file => fs.readFileSync(path.join(publicDir, file), 'utf8');
@@ -32,7 +33,7 @@ test('the phone welcome screen leads to signing up, signing in and help that nee
   const home = read('home.html');
   const head = home.slice(0, home.indexOf('</head>'));
   assert.match(head, /<script src="\/js\/pages\/welcome\.js"><\/script>/, 'decided before the page is drawn');
-  assert.match(head, /\.welcome,\s*\.help-now\s*\{\s*display:\s*none/, 'hidden unless a phone rule shows them');
+  assert.match(head, /\.welcome,\s*\.help-now,\s*\.app-topic,\s*\.app-home,\s*\.app-tabs\s*\{\s*display:\s*none/, 'hidden unless a phone rule shows them');
   for (const target of ['/signup.html', '/login.html', '#help-now']) {
     assert.match(home, new RegExp(`<a href="${target}" class="welcome-`), target);
   }
@@ -40,6 +41,40 @@ test('the phone welcome screen leads to signing up, signing in and help that nee
   const numbers = (html, kind) => [...html.matchAll(new RegExp(`href="(tel:[+\\d]+)" class="${kind}`, 'g'))].map(match => match[1]);
   assert.equal(numbers(home, 'help-now-call').length, 3);
   assert.deepEqual(numbers(home, 'help-now-call'), numbers(read('chat.html'), 'help-link'));
+});
+
+test('every link on the phone home screen leads somewhere', () => {
+  const home = read('home.html');
+  const app = home.slice(home.indexOf('<div class="app-home">'), home.indexOf('</nav>', home.indexOf('class="app-tabs"')));
+  const links = [...app.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]);
+  for (const target of ['/account.html', '/chat.html', '/history.html', '#help-now', '#learn-what', '#learn-symptoms', '#learn-selfcare']) {
+    assert.ok(links.includes(target), `no link to ${target}`);
+  }
+  for (const link of links.filter(link => link.length > 1 && link.startsWith('#'))) {
+    assert.ok(home.includes(`id="${link.slice(1)}"`), `${link} has no screen`);
+  }
+  // Each Learn page shows one of the chat's own information texts
+  const topics = [...home.matchAll(/class="app-topic" id="[^"]+" data-topic="(\d)"/g)].map(match => match[1]);
+  assert.equal(topics.length, 3);
+  for (const topic of topics) assert.ok(PPD_INFO[topic], `no information text ${topic}`);
+});
+
+test('the home screen follows who is signed in', () => {
+  assert.match(read('js/auth.js'), /new CustomEvent\('mom:auth'/);
+  for (const script of ['js/pages/welcome.js', 'js/pages/home.js']) assert.match(read(script), /addEventListener\('mom:auth'/, script);
+});
+
+test('the result on the home screen: only a finished check-in, flagged like the report', () => {
+  const never = [1, 1, 4, 1, 4, 4, 4, 4, 4, 4]; // the answer worth no points, question by question
+  assert.deepEqual(checkInSummary(never), { score: 0, flagged: false });
+  // Any thought of self-harm is flagged, however low the total
+  assert.deepEqual(checkInSummary([...never.slice(0, 9), 3]), { score: 1, flagged: true });
+  // Either side of the cut-off of 10: three questions worth 3 points, then 0 or 1 more
+  assert.deepEqual(checkInSummary([4, 4, 1, 1, 4, 4, 4, 4, 4, 4]), { score: 9, flagged: false });
+  assert.deepEqual(checkInSummary([4, 4, 1, 2, 4, 4, 4, 4, 4, 4]), { score: 10, flagged: true });
+  for (const unfinished of [null, undefined, 'x', [], never.slice(0, 9), [...never.slice(0, 9), 5], [...never.slice(0, 9), '4']]) {
+    assert.equal(checkInSummary(unfinished), null, JSON.stringify(unfinished));
+  }
 });
 
 test('a list is only hidden while the buttons that repeat it are there', () => {

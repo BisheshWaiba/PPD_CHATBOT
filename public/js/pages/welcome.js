@@ -1,5 +1,5 @@
-// On a phone the home page opens on a welcome screen for someone who is not signed in, and shows
-// the usual page to someone who is. This is loaded in the <head>, so it runs before the page is
+// On a phone the home page is a welcome screen for someone who is not signed in, and an app-like
+// home screen for someone who is. This is loaded in the <head>, so it decides before the page is
 // drawn and neither of the two flashes past first.
 (function () {
   'use strict';
@@ -11,8 +11,9 @@
   } catch (e) { /* storage is blocked: treat the visitor as signed out */ }
   page.classList.toggle('signed-in', stored);
 
-  // auth.js, loaded at the end of the page, knows whether that sign-in is still good
-  document.addEventListener('DOMContentLoaded', function () {
-    page.classList.toggle('signed-in', window.MOMAuth.isAuthenticated());
+  // auth.js, loaded at the end of the page, knows whether that sign-in is still good, and says so
+  // again if the server turns it down
+  document.addEventListener('mom:auth', function (event) {
+    page.classList.toggle('signed-in', Boolean(event.detail.user));
   });
 })();
