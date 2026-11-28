@@ -574,6 +574,343 @@
         }
       }
 
+      /* Only a phone shows these (below) */
+      .phone-only,
+      .score-ring {
+        display: none;
+      }
+
+      /* Phones, on screen only: the report as an app screen. Printing keeps the full layout. */
+      @media screen and (max-width: 600px), screen and (max-width: 950px) and (max-height: 500px) {
+        .site-header,
+        .site-footer,
+        .back-link,
+        .report-head,
+        .wide-only {
+          display: none;
+        }
+
+        .report-page {
+          padding: 8px 0 0;
+        }
+
+        .report-wrap {
+          max-width: 560px;
+        }
+
+        /* Close and the name of the screen */
+        .result-bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin: 0 -10px 8px;
+        }
+
+        .result-close {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 44px;
+          height: 44px;
+        }
+
+        .result-close .icon {
+          width: 24px;
+          height: 24px;
+        }
+
+        .result-title {
+          font-size: 16px;
+          font-weight: 700;
+        }
+
+        .result-bar > span {
+          width: 44px;
+        }
+
+        .safety {
+          margin-bottom: 14px;
+          padding: 20px;
+          border-radius: 24px;
+        }
+
+        /* The score in a ring */
+        .score-card {
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 10px;
+          padding: 20px;
+          border-radius: 30px;
+          text-align: center;
+        }
+
+        .score-top {
+          flex-direction: column;
+          align-items: center;
+          gap: 12px;
+        }
+
+        .score-figure {
+          position: relative;
+          width: 148px;
+          height: 148px;
+        }
+
+        .score-label {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0 0 0 0);
+        }
+
+        .score-ring {
+          display: block;
+          width: 148px;
+          height: 148px;
+          fill: none;
+          stroke-width: 14;
+        }
+
+        .score-ring .ring-track {
+          stroke: #FFFFFF;
+        }
+
+        .score-ring .ring-value {
+          stroke: currentColor;
+          stroke-linecap: round;
+        }
+
+        .score-figure .score-value {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          font-size: 52px;
+        }
+
+        .score-max {
+          margin: 2px 0 0;
+          font-family: 'Figtree', system-ui, sans-serif;
+          font-size: 0;
+        }
+
+        .score-max::after {
+          content: 'out of 30';
+          font-size: 14px;
+        }
+
+        .score-copy {
+          flex: none;
+          align-items: center;
+          gap: 8px;
+        }
+
+        /* The icon sits in the line of text, so a long label still centres under the ring */
+        .score-category {
+          display: block;
+          font-size: 25px;
+        }
+
+        .score-category .icon {
+          display: inline-block;
+          width: 22px;
+          height: 22px;
+          margin-right: 8px;
+          vertical-align: -2px;
+        }
+
+        .score-text {
+          font-size: 15px;
+          line-height: 1.5;
+        }
+
+        /* The ring stands in for the scale, and the text under it already gives the advice */
+        .scale,
+        .scale-note {
+          display: none;
+        }
+
+        .result-meta {
+          display: block;
+          margin-bottom: 12px;
+          text-align: center;
+          font-size: 13px;
+          color: var(--muted);
+        }
+
+        .result-actions {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          margin-bottom: 14px;
+        }
+
+        .result-actions .btn {
+          justify-content: center;
+          min-height: 54px;
+          font-size: 16px;
+        }
+
+        /* The longer parts of the report, each opened by its own row */
+        .result-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          width: 100%;
+          min-height: 56px;
+          margin-bottom: 10px;
+          padding: 8px 18px;
+          border: 1px solid var(--line);
+          border-radius: 20px;
+          background: var(--surface);
+          color: var(--ink);
+          text-align: left;
+          font-size: 15px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+
+        .result-row[hidden] {
+          display: none;
+        }
+
+        .result-row .icon {
+          flex: none;
+          width: 18px;
+          height: 18px;
+        }
+
+        .result-row[aria-expanded="true"] .icon {
+          transform: rotate(90deg);
+        }
+
+        .panel {
+          display: none;
+        }
+
+        .panel.is-open {
+          display: block;
+          margin-bottom: 14px;
+          padding: 18px;
+          border-radius: 20px;
+        }
+
+        /* The row above already says it */
+        .panel > h2 {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0 0 0 0);
+        }
+
+        .disclaimer {
+          margin: 6px 0 16px;
+          font-size: 13px;
+        }
+
+        /* Help stays in reach at the bottom */
+        .result-help {
+          position: sticky;
+          bottom: 0;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin: 0 -8px;
+          padding: 8px 0 14px;
+          background: var(--ground);
+        }
+
+        .result-help > div {
+          display: flex;
+          flex: 1;
+          align-items: center;
+          gap: 12px;
+          padding: 12px 12px 12px 18px;
+          border-radius: 24px;
+          background: var(--blush);
+        }
+
+        .result-help p {
+          flex: 1;
+          font-size: 14px;
+          line-height: 1.35;
+        }
+
+        .result-help a {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          min-height: 48px;
+          padding: 0 18px;
+          border-radius: 999px;
+          background: var(--ink);
+          color: var(--on-dark);
+          font-size: 15px;
+          font-weight: 700;
+        }
+
+        .result-help .icon {
+          width: 18px;
+          height: 18px;
+        }
+
+        .empty-state {
+          margin: 24px 0 32px;
+        }
+
+        .empty-state .phone-start {
+          display: flex;
+          align-self: stretch;
+        }
+      }
+
+      /* A short phone: a smaller ring, so the two buttons are on screen without scrolling */
+      @media screen and (max-width: 600px) and (max-height: 720px) {
+        .result-bar {
+          margin-bottom: 0;
+        }
+
+        .score-card {
+          gap: 8px;
+          padding: 12px 16px;
+        }
+
+        .score-top {
+          gap: 8px;
+        }
+
+        .score-figure,
+        .score-ring {
+          width: 108px;
+          height: 108px;
+        }
+
+        .score-figure .score-value {
+          font-size: 40px;
+        }
+
+        .score-max::after {
+          font-size: 12px;
+        }
+
+        .result-meta {
+          margin-bottom: 8px;
+        }
+
+        .result-actions {
+          gap: 8px;
+        }
+
+        .result-actions .btn {
+          min-height: 48px;
+        }
+      }
+
       @media print {
         @page {
           margin: 16mm;
@@ -660,6 +997,9 @@
         <circle cx="18" cy="18" r="8.5" fill="none" stroke="#FCE3D0" stroke-width="3"/>
         <circle cx="18" cy="18" r="2.8" fill="#FCE3D0"/>
       </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v8h16v-8M12 3v13M7 8l5-5 5 5"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
       <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
       <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
@@ -693,6 +1033,12 @@
 
     <main class="report-page">
       <div class="container report-wrap">
+        <div class="result-bar phone-only no-print">
+          <a href="/" class="result-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></a>
+          <p class="result-title">Your result</p>
+          <span></span>
+        </div>
+
         <a href="/chat.html" class="back-link no-print">
           <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
           Back to chat
@@ -702,8 +1048,9 @@
         <section id="empty" class="empty-state">
           <p class="kicker">Your check-in</p>
           <h1>No results yet</h1>
-          <p>Your report appears here after you finish the 10-question Edinburgh Postnatal Depression Scale (EPDS) in the chat. Your answers are saved to your account.</p>
-          <a href="/chat.html" class="btn btn-primary">Go to the chat</a>
+          <p>Your report appears here after you finish the 10-question Edinburgh Postnatal Depression Scale (EPDS)<span class="wide-only"> in the chat</span>. Your answers are saved to your account.</p>
+          <a href="/chat.html" class="btn btn-primary wide-only">Go to the chat</a>
+          <a href="/check-in.html" class="btn btn-primary phone-only phone-start">Start check-in</a>
         </section>
 
         <div id="report" hidden>
@@ -743,8 +1090,12 @@
 
           <section id="score-card" class="score-card" aria-labelledby="score-title">
             <div class="score-top">
-              <div>
+              <div class="score-figure">
                 <h2 id="score-title" class="score-label">EPDS score</h2>
+                <svg class="score-ring" viewBox="0 0 148 148" aria-hidden="true">
+                  <circle class="ring-track" cx="74" cy="74" r="64"/>
+                  <circle class="ring-value" id="ring-value" cx="74" cy="74" r="64" transform="rotate(-90 74 74)"/>
+                </svg>
                 <p class="score-value"><span id="score-num">0</span><span class="score-max">/30</span></p>
               </div>
               <div class="score-copy">
@@ -772,13 +1123,24 @@
             <p class="scale-note">A score of 10 or more suggests speaking with a healthcare provider.</p>
           </section>
 
-          <section class="panel" aria-labelledby="answers-title">
+          <p class="result-meta phone-only no-print" id="result-meta"></p>
+          <div class="result-actions phone-only no-print">
+            <button type="button" class="btn btn-primary" id="share-btn">
+              <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>
+              <span id="share-label">Share report with your doctor</span>
+            </button>
+            <a href="/chat.html" class="btn btn-outline">Talk it through</a>
+          </div>
+
+          <button type="button" class="result-row phone-only no-print" aria-expanded="false" aria-controls="answers-panel">Your answers, question by question<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <section class="panel" id="answers-panel" aria-labelledby="answers-title">
             <h2 id="answers-title">Your answers</h2>
             <p class="panel-note" id="answers-note">Each answer is scored from 0 to 3 points. The points add up to your score out of 30.</p>
             <ol class="answers" id="answers"></ol>
           </section>
 
-          <section class="panel no-print" aria-labelledby="tips-title">
+          <button type="button" class="result-row phone-only no-print" aria-expanded="false" aria-controls="tips-panel">8 wellness tips<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <section class="panel no-print" id="tips-panel" aria-labelledby="tips-title">
             <h2 id="tips-title">Wellness tips</h2>
             <ol class="tip-grid">
               <li><span class="tip-num">1</span><div><h3>Get regular exercise</h3><p>Just 30 minutes of walking a day can lift your mood and improve your health. Even short bursts of movement throughout the day add up.</p></div></li>
@@ -792,7 +1154,8 @@
             </ol>
           </section>
 
-          <section class="panel" aria-labelledby="help-title">
+          <button type="button" class="result-row phone-only no-print" aria-expanded="false" aria-controls="help-panel">All helplines and further reading<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <section class="panel" id="help-panel" aria-labelledby="help-title">
             <h2 id="help-title">Where to get help</h2>
             <div class="help-grid">
               <a href="tel:1166" class="help-link">
@@ -811,7 +1174,16 @@
             <p class="further">Further reading: <a href="https://www.nejm.org/doi/full/10.1056/NEJMcp1607649" target="_blank" rel="noopener">Comprehensive Guide to Postpartum Depression, Baby Blues vs. PPD, Symptoms, Causes, and Treatment (NEJM)</a></p>
           </section>
 
+          <button type="button" class="result-row phone-only no-print" id="print-row">Print or save as PDF<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+
           <p class="disclaimer">This screening tool is not a diagnosis, but it can help guide you and your healthcare provider in conversations about your emotional wellbeing. Sutkeri provides informational support only and is not a substitute for professional medical advice. Always consult your healthcare provider for medical concerns.</p>
+        </div>
+
+        <div class="result-help phone-only no-print">
+          <div>
+            <p><strong>Need help now?</strong><br>National Suicide Prevention Helpline</p>
+            <a href="tel:1166"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>1166</a>
+          </div>
         </div>
       </div>
     </main>

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Sutkeri — Check-in</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/site.css">
+    <style>
+      [hidden] {
+        display: none !important;
+      }
+
+      .checkin {
+        display: flex;
+        flex-direction: column;
+        max-width: 560px;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0 auto;
+      }
+
+      .icon {
+        width: 22px;
+        height: 22px;
+      }
+
+      /* Top: close, where you are, language */
+      .checkin-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 14px 16px 0 12px;
+      }
+
+      .checkin-close {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+      }
+
+      /* Takes the middle, with room on the left to match the wider switch on the right */
+      .checkin-count {
+        flex: 1;
+        padding-left: 52px;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .checkin-language {
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 999px;
+        background: #EBE0EB;
+      }
+
+      .checkin-language button {
+        min-height: 38px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .checkin-language button[aria-pressed="true"] {
+        background: var(--surface);
+      }
+
+      .checkin-progress {
+        height: 8px;
+        margin: 14px 24px 0;
+        border-radius: 999px;
+        background: var(--line);
+      }
+
+      .checkin-progress span {
+        display: block;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--berry);
+      }
+
+      /* The question and its four answers */
+      .checkin-question {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        padding: 28px 24px 12px;
+      }
+
+      .checkin-when {
+        margin-bottom: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--berry-dark);
+      }
+
+      .checkin-question h1 {
+        font-size: 28px;
+        line-height: 1.2;
+      }
+
+      .checkin-question h1:focus {
+        outline: none;
+      }
+
+      /* Devanagari needs more height and no tightened or spread letters */
+      .checkin-question:lang(ne) h1 {
+        font-size: 25px;
+        line-height: 1.45;
+        letter-spacing: 0;
+      }
+
+      .checkin-question:lang(ne) .checkin-when {
+        letter-spacing: 0;
+      }
+
+      .checkin-note {
+        margin-top: 10px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .checkin-answers {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .checkin-answer {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-height: 64px;
+        padding: 10px 18px;
+        border: 2px solid var(--line);
+        border-radius: 20px;
+        background: var(--surface);
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.35;
+        cursor: pointer;
+      }
+
+      .checkin-answer.is-picked {
+        border-color: var(--berry);
+        background: var(--blush);
+      }
+
+      .checkin-answer input {
+        flex: none;
+        width: 22px;
+        height: 22px;
+        margin: 0;
+        appearance: none;
+        border: 2px solid #8E7A98;
+        border-radius: 50%;
+        background: var(--surface);
+        cursor: pointer;
+      }
+
+      .checkin-answer input:checked {
+        border: 7px solid var(--berry);
+      }
+
+      /* Bottom: stays in reach if the screen is too short for everything */
+      .checkin-foot {
+        position: sticky;
+        bottom: 0;
+        padding: 12px 24px 14px;
+        background: var(--ground);
+      }
+
+      .checkin-buttons {
+        display: flex;
+        gap: 10px;
+      }
+
+      .checkin-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 56px;
+        padding: 0 24px;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ink);
+        font-size: 17px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .checkin-button.is-main {
+        flex: 1;
+        background: var(--ink);
+        color: var(--on-dark);
+        font-weight: 700;
+      }
+
+      .checkin-button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      .checkin-help {
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        margin-top: 4px;
+        border: 0;
+        background: transparent;
+        color: var(--berry-dark);
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      /* After the last question: saving problems, and the result in Nepali */
+      .checkin-after {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 24px;
+      }
+
+      .checkin-after h1 {
+        font-size: 28px;
+        line-height: 1.2;
+      }
+
+      .checkin-after h1:focus {
+        outline: none;
+      }
+
+      /* Past the last question only the close button is left at the top */
+      .checkin.is-over :is(.checkin-count, .checkin-language, .checkin-progress) {
+        visibility: hidden;
+      }
+
+      .checkin-result {
+        white-space: pre-line;
+        line-height: 1.6;
+      }
+
+      .checkin-after .checkin-button.is-main {
+        flex: none;
+      }
+
+      .checkin-after .is-call {
+        background: var(--berry);
+        border-color: var(--berry);
+        color: #FFFFFF;
+        font-weight: 700;
+      }
+
+      /* "Need help now?": over the check-in, so the answers are still there on closing it */
+      .checkin-dialog {
+        width: 100%;
+        max-width: 560px;
+        height: 100%;
+        max-height: 100%;
+        padding: 0;
+        border: 0;
+        background: var(--ground);
+        color: var(--ink);
+      }
+
+      .checkin-dialog-head {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px 24px 24px;
+        border-radius: 0 0 32px 32px;
+        background: var(--blush);
+      }
+
+      .checkin-dialog-head button {
+        align-self: flex-start;
+        min-height: 44px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .checkin-dialog-head h2 {
+        font-size: 32px;
+        line-height: 1.1;
+      }
+
+      .checkin-calls {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 18px 20px 24px;
+      }
+
+      .checkin-call {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 18px;
+        border-radius: 24px;
+        background: var(--ink);
+        color: var(--on-dark);
+        font-size: 14px;
+        line-height: 1.35;
+      }
+
+      .checkin-call:first-child {
+        background: var(--berry);
+        color: #FFFFFF;
+      }
+
+      .checkin-call .icon {
+        flex: none;
+      }
+
+      .checkin-call strong {
+        display: block;
+        font-size: 22px;
+      }
+
+      /* A phone's worth of height: everything on one screen */
+      @media (max-height: 720px) {
+        .checkin-top {
+          padding-top: 8px;
+        }
+
+        .checkin-progress {
+          margin-top: 8px;
+        }
+
+        .checkin-question {
+          gap: 14px;
+          padding: 16px 20px 8px;
+        }
+
+        .checkin-when {
+          margin-bottom: 6px;
+        }
+
+        .checkin-question h1 {
+          font-size: 23px;
+        }
+
+        .checkin-question:lang(ne) h1 {
+          font-size: 21px;
+        }
+
+        .checkin-note {
+          margin-top: 6px;
+        }
+
+        .checkin-answers {
+          gap: 8px;
+        }
+
+        .checkin-answer {
+          min-height: 52px;
+          padding: 8px 16px;
+          border-radius: 18px;
+        }
+
+        .checkin-foot {
+          padding: 8px 20px;
+        }
+
+        .checkin-button {
+          min-height: 50px;
+        }
+      }
+
+      @media (max-height: 600px) {
+        .checkin-question {
+          gap: 10px;
+          padding-top: 10px;
+        }
+
+        .checkin-question h1 {
+          font-size: 20px;
+        }
+
+        .checkin-answers {
+          gap: 6px;
+        }
+
+        .checkin-answer {
+          min-height: 46px;
+          padding-top: 6px;
+          padding-bottom: 6px;
+          font-size: 15px;
+        }
+
+        .checkin-foot {
+          padding-top: 6px;
+          padding-bottom: 4px;
+        }
+
+        .checkin-button {
+          min-height: 46px;
+        }
+
+        .checkin-help {
+          min-height: 36px;
+          margin-top: 0;
+        }
+      }
+
+      /* A phone held sideways: the answers in two columns, and one row at the bottom */
+      @media (min-width: 600px) and (max-height: 500px) {
+        .checkin {
+          max-width: 800px;
+        }
+
+        .checkin-answers {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .checkin-foot {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+        }
+
+        .checkin-buttons {
+          flex: 1;
+        }
+
+        .checkin-help {
+          width: auto;
+          min-height: 44px;
+        }
+      }
+    </style>
+  </head>
+  <body data-require-auth>
+    <!-- Shared icons -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+    </svg>
+
+    <main class="checkin">
+      <div class="checkin-top">
+        <a href="/" class="checkin-close" aria-label="Close the check-in"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></a>
+        <p class="checkin-count" id="count">1 of 10</p>
+        <div class="checkin-language" role="group" aria-label="Question language">
+          <button type="button" data-language="english" aria-pressed="true">EN</button>
+          <button type="button" data-language="nepali" aria-pressed="false" lang="ne">नेपाली</button>
+        </div>
+      </div>
+      <div class="checkin-progress" aria-hidden="true"><span id="progress" style="width: 10%"></span></div>
+
+      <!-- Filled by /js/pages/check-in.js -->
+      <div class="checkin-question" id="asking" lang="en">
+        <div>
+          <p class="checkin-when" id="when">In the past 7 days</p>
+          <h1 id="question" tabindex="-1"></h1>
+          <p class="checkin-note" id="note" lang="en">A screening, not a diagnosis.</p>
+        </div>
+        <div class="checkin-answers" role="radiogroup" aria-labelledby="question">
+          <label class="checkin-answer"><input type="radio" name="answer" value="1"><span></span></label>
+          <label class="checkin-answer"><input type="radio" name="answer" value="2"><span></span></label>
+          <label class="checkin-answer"><input type="radio" name="answer" value="3"><span></span></label>
+          <label class="checkin-answer"><input type="radio" name="answer" value="4"><span></span></label>
+        </div>
+      </div>
+
+      <section class="checkin-after" id="unsaved" role="alert" hidden>
+        <h1>Not saved to your account</h1>
+        <p>Your answers are ready, but they could not be saved to your account just now.</p>
+        <button type="button" class="checkin-button is-main" id="save-again">Try saving again</button>
+        <button type="button" class="checkin-button" id="skip-saving">See my result</button>
+      </section>
+
+      <section class="checkin-after" id="done" hidden>
+        <h1 id="done-title" tabindex="-1">Your result</h1>
+        <a href="tel:1166" class="checkin-button is-call">Call 1166</a>
+        <p class="checkin-result" id="done-text"></p>
+        <a href="/report.html" class="checkin-button">Open the printable report</a>
+        <a href="/" class="checkin-button is-main">Back to home</a>
+      </section>
+
+      <div class="checkin-foot" id="foot">
+        <div class="checkin-buttons">
+          <button type="button" class="checkin-button" id="back" hidden>Back</button>
+          <button type="button" class="checkin-button is-main" id="next" disabled>Next question</button>
+        </div>
+        <button type="button" class="checkin-help" id="help">Need help now?</button>
+      </div>
+    </main>
+
+    <dialog class="checkin-dialog" id="help-dialog" aria-labelledby="help-title">
+      <div class="checkin-dialog-head">
+        <button type="button" id="help-close">Back to the check-in</button>
+        <h2 id="help-title">Need help now?</h2>
+        <p>If you may harm yourself or your baby, contact your healthcare provider immediately or go to the nearest emergency room.</p>
+      </div>
+      <div class="checkin-calls">
+        <a href="tel:1166" class="checkin-call"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span><strong>1166</strong> National Suicide Prevention Helpline (free from Nepal Telecom)</span></a>
+        <a href="tel:16600102005" class="checkin-call"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span><strong>1660-010-2005</strong> TPO Nepal Mental Health Helpline (toll-free, 8AM-6PM)</span></a>
+        <a href="tel:+9779847386158" class="checkin-call"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span><strong>+977-9847386158</strong> CMC-Nepal Mental Health Counseling</span></a>
+      </div>
+    </dialog>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/pages/check-in.js" type="module"></script>
+  </body>
+</html>

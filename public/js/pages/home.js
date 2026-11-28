@@ -42,7 +42,7 @@ function showLastCheckIn() {
     // Storage is blocked or what is in it cannot be read: there is no result to show
   }
   const tile = byId('app-last');
-  tile.href = result ? '/report.html' : '/chat.html';
+  tile.href = result ? '/report.html' : '/check-in.html';
   tile.classList.toggle('has-result', Boolean(result));
   tile.classList.toggle('is-flag', Boolean(result && result.flagged));
   byId('app-score').textContent = result ? result.score : '';

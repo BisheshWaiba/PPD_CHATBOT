@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { checkInSummary, PPD_INFO } from '../public/js/chat-logic.js';
+import { buildEpdsResults, checkInSummary, PPD_INFO } from '../public/js/chat-logic.js';
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const read = file => fs.readFileSync(path.join(publicDir, file), 'utf8');
@@ -50,7 +50,7 @@ test('every link on the phone home screen leads somewhere', () => {
   const home = read('home.html');
   const app = home.slice(home.indexOf('<div class="app-home">'), home.indexOf('</nav>', home.indexOf('class="app-tabs"')));
   const links = [...app.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]);
-  for (const target of ['/account.html', '/chat.html', '/history.html', '#help-now', '#learn-what', '#learn-symptoms', '#learn-selfcare']) {
+  for (const target of ['/account.html', '/chat.html', '/check-in.html', '/history.html', '#help-now', '#learn-what', '#learn-symptoms', '#learn-selfcare']) {
     assert.ok(links.includes(target), `no link to ${target}`);
   }
   for (const link of links.filter(link => link.length > 1 && link.startsWith('#'))) {
@@ -78,6 +78,43 @@ test('the result on the home screen: only a finished check-in, flagged like the 
   for (const unfinished of [null, undefined, 'x', [], never.slice(0, 9), [...never.slice(0, 9), 5], [...never.slice(0, 9), '4']]) {
     assert.equal(checkInSummary(unfinished), null, JSON.stringify(unfinished));
   }
+});
+
+test('the one-question check-in needs a sign-in, picks no answer itself and offers help', () => {
+  const page = read('check-in.html');
+  const script = read('js/pages/check-in.js');
+  assert.match(page, /<body data-require-auth>/);
+  assert.equal([...page.matchAll(/<input type="radio" name="answer" value="[1-4]">/g)].length, 4, 'four answers, none ticked');
+  assert.match(page, /id="next" disabled/, 'nothing moves on until she has chosen');
+  const numbers = (html, kind) => [...html.matchAll(new RegExp(`href="(tel:[+\\d]+)" class="${kind}`, 'g'))].map(match => match[1]);
+  assert.deepEqual(numbers(page, 'checkin-call"'), numbers(read('chat.html'), 'help-link'));
+  // The questions, scoring and result are the shared ones, and nothing of its own
+  assert.match(script, /import \{ EPDS_LENGTH, EPDS_QUESTIONS, buildEpdsResults \} from '\.\.\/chat-logic\.js'/);
+  assert.match(script, /createRecorder/, 'a finished check-in is saved to the account, as the privacy policy says');
+});
+
+test('the result saved to the history keeps the warning and the helplines, not the chat instructions', () => {
+  const selfHarm = [1, 1, 4, 1, 4, 4, 4, 4, 4, 3];
+  for (const language of ['english', 'nepali']) {
+    // The same filter as resultText() in check-in.js
+    const text = buildEpdsResults(selfHarm, language).split('\n').filter(line => !line.startsWith('📄') && !line.includes("'menu'")).join('\n').trim();
+    assert.match(text, /⚠️/, language);
+    assert.match(text, /1166/, language);
+    assert.doesNotMatch(text, /<a |'menu'/, language);
+    assert.ok(text.length <= 4000, `${language}: ${text.length} characters, more than one saved message holds`);
+  }
+});
+
+test('the phone result screen hides nothing from a printed report, and every hidden part can be opened', () => {
+  const report = read('report.html');
+  const phone = report.slice(report.indexOf('/* Phones, on screen only'), report.indexOf('@media print'));
+  assert.match(phone, /@media screen and \(max-width: 600px\), screen and \(max-width: 950px\) and \(max-height: 500px\)/);
+  const panels = [...report.matchAll(/<section class="panel[^"]*" id="([a-z-]+)"/g)].map(match => match[1]);
+  const rows = [...report.matchAll(/<button type="button" class="result-row[^"]*" aria-expanded="false" aria-controls="([a-z-]+)"/g)].map(match => match[1]);
+  assert.equal(panels.length, 3);
+  assert.deepEqual(rows, panels);
+  assert.doesNotMatch(phone, /\.safety\s*\{[^}]*display:\s*none/, 'the notice about question 10 is never hidden');
+  assert.match(report, /<div class="result-help phone-only no-print">[\s\S]*?href="tel:1166"/);
 });
 
 test('a list is only hidden while the buttons that repeat it are there', () => {

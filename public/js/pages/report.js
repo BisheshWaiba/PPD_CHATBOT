@@ -106,4 +106,52 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   document.getElementById('print-btn').addEventListener('click', function () { window.print(); });
+
+  /* ---------- The phone layout: the ring, the rows that open, and sharing ---------- */
+  const ring = document.getElementById('ring-value');
+  const around = 2 * Math.PI * ring.r.baseVal.value;
+  ring.setAttribute('stroke-dasharray', (score / 30 * around) + ' ' + around);
+  if (score === 0) ring.style.display = 'none'; // a rounded end would still draw a dot
+  document.getElementById('result-meta').textContent = meta.slice(1).join(' · ');
+
+  document.querySelectorAll('.result-row[aria-controls]').forEach(function (row) {
+    row.addEventListener('click', function () {
+      const open = document.getElementById(row.getAttribute('aria-controls')).classList.toggle('is-open');
+      row.setAttribute('aria-expanded', String(open));
+    });
+  });
+
+  // The report as plain text, for the phone's share sheet
+  function reportText() {
+    const lines = ['Sutkeri check-in report', meta.join(' · '), '',
+      'Score: ' + score + ' out of 30 (' + document.getElementById('score-category').textContent + ')',
+      document.getElementById('score-text').textContent];
+    if (selfHarmFlag) lines.push('', 'Important: the answer to question 10 suggests thoughts of self-harm. Please speak with a healthcare provider immediately. National Suicide Prevention Helpline: 1166.');
+    lines.push('', 'Answers:');
+    QUESTIONS.forEach(function (item, i) {
+      lines.push((i + 1) + '. ' + item.q + ': ' + item.a[answers[i] - 1] + ' (' + points[i] + (points[i] === 1 ? ' point)' : ' points)'));
+    });
+    lines.push('', 'This screening tool is not a diagnosis.');
+    return lines.join('\n');
+  }
+
+  // A phone shares through its own share sheet. Where a browser has none (or the page is not on
+  // https), the same button prints, which on a phone can also save a PDF to send.
+  const shareButton = document.getElementById('share-btn');
+  const printRow = document.getElementById('print-row');
+  const canShare = typeof navigator.share === 'function';
+  if (!canShare) {
+    document.getElementById('share-label').textContent = 'Print or save as PDF';
+    printRow.hidden = true;
+  }
+  printRow.addEventListener('click', function () { window.print(); });
+  shareButton.addEventListener('click', function () {
+    if (!canShare) {
+      window.print();
+      return;
+    }
+    navigator.share({ title: 'My check-in result', text: reportText() }).catch(function (error) {
+      if (error.name !== 'AbortError') window.print(); // closing the share sheet is not a failure
+    });
+  });
 });
