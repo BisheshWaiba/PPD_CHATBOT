@@ -28,6 +28,20 @@ test('the chat script and the chat styles mean the same screens by "a phone"', (
   assert.ok(read('js/chatbot-client.js').includes(`matchMedia('${screens}')`), 'long replies start at their first line there');
 });
 
+test('the phone welcome screen leads to signing up, signing in and help that needs neither', () => {
+  const home = read('home.html');
+  const head = home.slice(0, home.indexOf('</head>'));
+  assert.match(head, /<script src="\/js\/pages\/welcome\.js"><\/script>/, 'decided before the page is drawn');
+  assert.match(head, /\.welcome,\s*\.help-now\s*\{\s*display:\s*none/, 'hidden unless a phone rule shows them');
+  for (const target of ['/signup.html', '/login.html', '#help-now']) {
+    assert.match(home, new RegExp(`<a href="${target}" class="welcome-`), target);
+  }
+  // The same numbers as the chat gives, so one cannot be changed without the other
+  const numbers = (html, kind) => [...html.matchAll(new RegExp(`href="(tel:[+\\d]+)" class="${kind}`, 'g'))].map(match => match[1]);
+  assert.equal(numbers(home, 'help-now-call').length, 3);
+  assert.deepEqual(numbers(home, 'help-now-call'), numbers(read('chat.html'), 'help-link'));
+});
+
 test('a list is only hidden while the buttons that repeat it are there', () => {
   assert.match(read('chat.html'), /\.message-content:has\(\.quick-replies\) \.option-line\s*\{\s*display:\s*none/);
   assert.match(read('js/chatbot-client.js'), /labels\.has\(option\[1\]\)\) line\.classList\.add\('option-line'\)/);

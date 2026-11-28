@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/site.css">
+    <script src="/js/pages/welcome.js"></script>
     <style>
       /* Buttons */
       .btn {
@@ -756,6 +757,335 @@
           display: none;
         }
       }
+
+      /* The welcome screen and its help screen: only on phones, only before signing in */
+      .welcome,
+      .help-now {
+        display: none;
+      }
+
+      @media (max-width: 600px), (max-width: 950px) and (max-height: 500px) {
+        html:not(.signed-in) body > header,
+        html:not(.signed-in) body > main,
+        html:not(.signed-in) body > footer {
+          display: none;
+        }
+
+        html:not(.signed-in) .welcome {
+          display: flex;
+          flex-direction: column;
+          min-height: 100vh;
+          min-height: 100dvh;
+        }
+
+        /* The coloured top half takes whatever height the words and buttons leave */
+        .welcome-art {
+          position: relative;
+          flex: 1 1 0;
+          display: flex;
+          flex-direction: column;
+          min-height: 120px;
+          overflow: hidden;
+          padding: 24px;
+          background: var(--ink);
+          color: var(--on-dark);
+        }
+
+        .welcome-arcs {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+        }
+
+        .welcome-logo {
+          position: relative;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-family: var(--display);
+          font-size: 24px;
+          font-weight: 700;
+        }
+
+        .welcome-logo svg {
+          width: 36px;
+          height: 36px;
+        }
+
+        .welcome-sample {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          width: 250px;
+          margin: auto 0;
+          padding-top: 16px;
+          color: var(--ink);
+          font-size: 16px;
+          line-height: 1.45;
+        }
+
+        .welcome-ask {
+          padding: 14px 16px;
+          border-radius: 20px 20px 20px 6px;
+          background: var(--surface);
+          box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        .welcome-answer {
+          align-self: flex-end;
+          padding: 10px 18px;
+          border-radius: 20px 20px 6px 20px;
+          background: var(--apricot-light);
+          font-weight: 600;
+        }
+
+        .welcome-body {
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+          padding: 26px 24px 8px;
+        }
+
+        .welcome-body h1 {
+          font-size: clamp(30px, 9.7vw, 38px);
+          line-height: 1.06;
+          letter-spacing: -0.025em;
+          text-wrap: balance;
+        }
+
+        .welcome-lead {
+          margin-top: 12px;
+          font-size: 17px;
+          line-height: 1.5;
+          color: var(--ink-soft);
+        }
+
+        .welcome-actions {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .welcome-actions > a {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          min-height: 54px;
+          border-radius: 999px;
+          font-size: 17px;
+        }
+
+        .welcome-actions > .welcome-create {
+          background: var(--berry);
+          color: #FFFFFF;
+          font-weight: 700;
+        }
+
+        .welcome-actions > .welcome-signin {
+          border: 2px solid var(--ink);
+          font-weight: 600;
+        }
+
+        .welcome-actions > .welcome-help {
+          min-height: 44px;
+          color: var(--berry-dark);
+          font-size: 15px;
+          font-weight: 700;
+        }
+
+        .welcome-links {
+          display: flex;
+          justify-content: center;
+          gap: 8px;
+          font-size: 13px;
+          color: var(--muted);
+        }
+
+        .welcome-links a {
+          padding: 6px 10px;
+        }
+
+        /* "Need help now?" opens this in place of the welcome screen. No sign-in, no script:
+           the address ends in #help-now, so the phone's Back button closes it */
+        html:not(.signed-in) .help-now:target {
+          display: block;
+          min-height: 100vh;
+          min-height: 100dvh;
+        }
+
+        html:not(.signed-in) .help-now:target ~ .welcome {
+          display: none;
+        }
+
+        .help-now-head {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          padding: 12px 24px 24px;
+          border-radius: 0 0 32px 32px;
+          background: var(--blush);
+        }
+
+        .help-now-back {
+          align-self: flex-start;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          min-height: 44px;
+          font-weight: 600;
+        }
+
+        .help-now-back .icon {
+          transform: rotate(180deg);
+        }
+
+        .help-now-head h2 {
+          font-size: 34px;
+          line-height: 1.1;
+        }
+
+        .help-now-head p {
+          font-size: 17px;
+          line-height: 1.5;
+        }
+
+        .help-now-list {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          padding: 18px 20px 24px;
+        }
+
+        .help-now-call {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          padding: 16px 18px;
+          border-radius: 24px;
+          background: var(--ink);
+          color: var(--on-dark);
+        }
+
+        .help-now-call.is-first {
+          background: var(--berry);
+          color: #FFFFFF;
+        }
+
+        .help-now-call .icon {
+          flex: none;
+          width: 26px;
+          height: 26px;
+        }
+
+        .help-now-call span {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          font-size: 14px;
+          line-height: 1.35;
+        }
+
+        .help-now-call strong {
+          font-size: 22px;
+        }
+
+        .help-now-call.is-first strong {
+          font-family: var(--display);
+          font-size: 34px;
+          line-height: 1.05;
+        }
+      }
+
+      /* A short phone: tighter, so the buttons are on screen without scrolling */
+      @media (max-width: 600px) and (max-height: 720px) {
+        .welcome-art {
+          padding: 16px 24px;
+        }
+
+        .welcome-sample {
+          gap: 8px;
+          font-size: 14px;
+        }
+
+        .welcome-ask {
+          padding: 10px 14px;
+        }
+
+        .welcome-answer {
+          padding: 6px 14px;
+        }
+
+        .welcome-body {
+          gap: 14px;
+          padding: 18px 24px 4px;
+        }
+
+        .welcome-body h1 {
+          font-size: clamp(28px, 8.6vw, 34px);
+        }
+
+        .welcome-lead {
+          margin-top: 8px;
+          font-size: 15px;
+        }
+
+        .welcome-actions {
+          gap: 8px;
+        }
+
+        .welcome-actions > a {
+          min-height: 48px;
+        }
+      }
+
+      /* A very short one: no room for the sample messages */
+      @media (max-width: 600px) and (max-height: 600px) {
+        .welcome-art {
+          min-height: 80px;
+        }
+
+        .welcome-sample {
+          display: none;
+        }
+      }
+
+      /* A phone held sideways: the picture beside the words */
+      @media (max-width: 950px) and (max-height: 500px) {
+        html:not(.signed-in) .welcome {
+          flex-direction: row;
+        }
+
+        .welcome-art {
+          flex: 2 1 0;
+        }
+
+        .welcome-body {
+          flex: 3 1 0;
+          justify-content: center;
+          gap: 12px;
+          padding: 12px 24px;
+        }
+
+        .welcome-body h1 {
+          font-size: 28px;
+        }
+
+        .welcome-lead {
+          margin-top: 6px;
+          font-size: 15px;
+        }
+
+        .welcome-actions {
+          gap: 6px;
+        }
+
+        .welcome-actions > a {
+          min-height: 46px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -776,6 +1106,58 @@
       <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
       <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
     </svg>
+
+    <!-- Phones, before signing in: the help screen and the welcome screen stand in for the page
+         below. The help screen comes first so that, when it is open, it can hide the welcome. -->
+    <section class="help-now" id="help-now" tabindex="-1" aria-labelledby="help-now-title">
+      <div class="help-now-head">
+        <a href="#" class="help-now-back"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>Back</a>
+        <h2 id="help-now-title">Need help now?</h2>
+        <p>If you may harm yourself or your baby, contact your healthcare provider immediately or go to the nearest emergency room.</p>
+      </div>
+      <div class="help-now-list">
+        <a href="tel:1166" class="help-now-call is-first">
+          <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+          <span><strong>1166</strong> National Suicide Prevention Helpline (free from Nepal Telecom)</span>
+        </a>
+        <a href="tel:16600102005" class="help-now-call">
+          <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+          <span><strong>1660-010-2005</strong> TPO Nepal Mental Health Helpline (toll-free, 8AM-6PM)</span>
+        </a>
+        <a href="tel:+9779847386158" class="help-now-call">
+          <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+          <span><strong>+977-9847386158</strong> CMC-Nepal Mental Health Counseling</span>
+        </a>
+      </div>
+    </section>
+
+    <div class="welcome">
+      <div class="welcome-art">
+        <svg class="welcome-arcs" viewBox="0 0 390 396" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+          <circle cx="290" cy="396" r="270" fill="#3B2547"/>
+          <circle cx="290" cy="396" r="200" fill="#8E2A4C"/>
+          <circle cx="290" cy="396" r="130" fill="#B83A62"/>
+          <circle cx="290" cy="396" r="66" fill="#F4B98E"/>
+        </svg>
+        <p class="welcome-logo"><svg aria-hidden="true"><use href="#mom-mark"/></svg>Sutkeri</p>
+        <div class="welcome-sample" aria-hidden="true">
+          <p class="welcome-ask">To give you the best support, may I ask your age?</p>
+          <p class="welcome-answer">29</p>
+        </div>
+      </div>
+      <div class="welcome-body">
+        <div>
+          <h1>Someone to check in on you, too.</h1>
+          <p class="welcome-lead">A few gentle questions and clear next steps, at any hour. Not a substitute for medical care.</p>
+        </div>
+        <div class="welcome-actions">
+          <a href="/signup.html" class="welcome-create">Create account</a>
+          <a href="/login.html" class="welcome-signin">I already have an account</a>
+          <a href="#help-now" class="welcome-help"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Need help now? No sign-in needed</a>
+          <p class="welcome-links"><a href="/aboutus.html">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></p>
+        </div>
+      </div>
+    </div>
 
     <header class="site-header">
       <div class="container header-inner">
