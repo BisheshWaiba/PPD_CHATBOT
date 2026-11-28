@@ -6,6 +6,7 @@ import authRoutes from './routes/auth.js';
 import historyRoutes from './routes/history.js';
 import assistantRoutes from './routes/assistant.js';
 import accountRoutes from './routes/account.js';
+import cronRoutes from './routes/cron.js';
 import { isProduction } from './util/paths.js';
 import { isReady } from './util/health.js';
 import { redirectToHttps } from './middleware/https.js';
@@ -97,6 +98,9 @@ export function createApp() {
     res.set('Cache-Control', 'no-store');
     next();
   });
+
+  // Called by the host on a schedule, not by people
+  app.use('/api/cron', cronRoutes);
 
   // /api/v1 is the stable path. The unversioned /api paths serve the same routes (and share
   // their rate limits), so older clients keep working.

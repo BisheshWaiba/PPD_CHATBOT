@@ -1,0 +1,8 @@
+# What is never uploaded to Vercel: secrets, local data, and files the site does not need to run
+.env
+.env.*
+data
+review
+test
+docs/old-ui-screenshots
+.github

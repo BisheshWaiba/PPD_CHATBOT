@@ -23,12 +23,13 @@ Some of these are things the app now does for you. The rest only you can do. Run
 | 8 | A **decision about people under 18** (the chat welcomes young mothers today). | You |
 | 9 | **Restore a backup once**, to see that it works. | You |
 | 10 | Someone **reads the contact email** in the privacy policy, and someone is told when the site is down. | You |
-| 11 | **Exactly one copy** of the app is running (section 9). | You |
+| 11 | The site that is online passes `npm run check:deploy` (section 7). | You |
 
 ## 2. What you need
 
-- A **host** for the app: a platform that runs Node apps (many do), or a small server of your own.
-  Node 22 or newer. In production the app keeps its data in MongoDB and does not need a disk that lasts, so it suits either.
+- A **host** for the app: Vercel, another platform that runs Node apps, or a small server of your
+  own. Node 22 or newer. In production the app keeps its data in MongoDB and does not need a disk
+  that lasts, so it suits any of them.
 - A **domain name** you control.
 - A **MongoDB Atlas** account (or another hosted MongoDB).
 - An **email provider** that offers SMTP (Brevo, Resend, SendGrid, Mailgun, your own domain's mail, and so on).
@@ -105,13 +106,16 @@ The answers are in English only. A Nepali speaker has to write and check any Nep
 
 ### What the app needs from the host
 
+This table is for a host that runs the app as a server. For Vercel, which works differently, see
+"On Vercel" below.
+
 | | |
 |---|---|
 | Install | `npm ci --omit=dev` |
 | Start | `npm start` (runs `node server.js`) |
 | Port | the app listens on `PORT`. Most hosts set it for you |
 | Health check | `GET /healthz`. It answers 200 `{"status":"ok"}` when the app and the database are up, and 503 when not |
-| Copies | **exactly one** (section 9) |
+| Copies | one is enough. More are fine (section 9) |
 | Stopping | the app handles `SIGTERM`: it finishes the requests in progress, closes the database, and exits |
 
 ### Settings (environment variables)
@@ -129,18 +133,54 @@ Set these on the host, never in the code and never in git.
 | `ANTHROPIC_API_KEY` | for the AI | section 5 |
 | `ASSISTANT_DAILY_BUDGET_USD` | with the AI | section 5 |
 | `CHAT_HISTORY_DAYS` | optional | delete chats this many days after their last message. Unset means they are kept until their owner deletes them. **The privacy policy must say the same** |
+| `CRON_SECRET` | on Vercel, with `CHAT_HISTORY_DAYS` | a random value of at least 16 characters. Without it, Vercel never deletes old chats. Not needed on a server that runs `npm start` |
 | `ASSISTANT_MODEL`, `ASSISTANT_RATE_LIMIT`, `ASSISTANT_DAILY_LIMIT` | optional | see `.env.example` |
 | `JWT_EXPIRE` | optional | how long a sign-in lasts. Default 7 days |
 
 Leave these **unset** in production: `AUTH_STORE`, `BCRYPT_ROUNDS`, `CORS_ORIGIN`, `ANTHROPIC_BASE_URL`. They
 are for development and tests, and the launch check complains if they are there.
 
-### On a platform that runs Node apps
+### On Vercel
+
+Vercel does not keep a server running. It hands out the files in `public/` itself and starts a copy
+of the app (`api/index.js`) when a request needs one. `vercel.json` sets that up, so there is no
+build command or start command to enter.
+
+1. Put the code on GitHub, including `vercel.json`, `.vercelignore` and the `api` folder. Check that
+   `.env` is **not** there.
+2. In Vercel, choose **Add New, Project** and import the repository. Leave the build settings as
+   they are.
+3. Under **Environment Variables**, add the settings in the table above. Add them for
+   **Production only**. Vercel also makes a "preview" copy of the site for other branches and pull
+   requests, and without these settings a preview cannot reach your real database or send email.
+4. `APP_URL` is the address of the live site, for example `https://your-project.vercel.app` or your
+   own domain. If you do not know it yet, deploy once, copy the address, add `APP_URL` and
+   **redeploy**. Any later change to a setting also needs a redeploy.
+5. **Database region.** `vercel.json` runs the app in Mumbai (`bom1`). Create the Atlas cluster in
+   Mumbai (`ap-south-1`) too, or change `regions` in `vercel.json` to match your database. A
+   database far from the app makes every page that reads it slow.
+6. **Network Access in Atlas.** Vercel does not normally give the app a fixed outgoing address, so
+   you will most likely have to allow `0.0.0.0/0` (see section 3: the database password is then the
+   only protection).
+7. Deploy, then run `npm run check:deploy -- https://your-address` (section 7).
+8. Add your domain under the project's **Domains**. Vercel provides HTTPS.
+
+What is different on Vercel:
+
+- **Terms.** Read what Vercel's free plan allows before real people use the site. It is meant for
+  personal, non-commercial projects.
+- **Old chats** are deleted once a day (03:00 UTC), and only when `CRON_SECRET` is set.
+- **The first visit after a quiet spell** is a little slower, while a copy starts and connects to
+  the database.
+- **"Download my data"** may fail for someone with a very large amount of saved chat: Vercel limits
+  a reply from the app to 4.5 MB.
+- **Logs** are in the project's **Logs** page and are kept only for a short time on the free plan.
+
+### On another platform that runs Node apps
 
 Connect the repository, set the install and start commands above, set the health check path to
-`/healthz`, set the number of instances to **1**, add the settings, and add your domain. The
-platform gives you HTTPS and passes `X-Forwarded-Proto` and `X-Forwarded-For`, which is what the
-app needs (`TRUST_PROXY=true`).
+`/healthz`, add the settings, and add your domain. The platform gives you HTTPS and passes
+`X-Forwarded-Proto` and `X-Forwarded-For`, which is what the app needs (`TRUST_PROXY=true`).
 
 ### On a server of your own
 
@@ -203,6 +243,16 @@ connects to the database, logs in to the mail server (nothing is sent), and list
 fixed**, what is **risky**, and what is **fine**. It never prints a secret. Run it before the
 first launch and again after every change to the settings.
 
+Once the site is online, check what visitors actually get:
+
+```
+npm run check:deploy -- https://your-address
+```
+
+It loads pages and asks the app a few questions: that the database is connected, that every page
+has its security headers, that the project's own files cannot be downloaded, and that `http` is
+sent on to `https`. It signs nobody in and creates nothing.
+
 After the first deploy, by hand: sign up; confirm the email; log out and use "Forgot password?";
 chat; type something the crisis rule should catch and check the helplines appear; look at History;
 download your data; delete the account.
@@ -226,16 +276,17 @@ Two things the policy has to be honest about:
 - The recent messages of a chat, **including what was typed in the guided questions** (such as her
   age and her baby's birth date), go to Anthropic when the AI writes a reply.
 
-## 9. One copy only
+## 9. More than one copy
 
-These live in the memory of the single running process: the sign-in and registration limits, the
-reset-email limits, each person's AI allowance, and the daily AI budget. With two copies, each has
-its own count, so **every limit doubles** (and a person can be refused on one copy and allowed on
-the other). Do not set the number of instances above 1, and do not use a "serverless" host that
-starts copies on demand.
+The sign-in and registration limits, the reset-email limits, each person's AI allowance and the
+daily AI budget are kept in MongoDB, so every copy of the app counts together and a restart forgets
+nothing. That is what lets the app run on Vercel, or as several instances elsewhere.
 
-If you ever need more than one: the limits must move to something shared (MongoDB can hold them,
-or Redis), and the budget too. That is not built. Plan it before you scale, not after.
+The daily AI budget is checked before a reply is asked for and added up after it arrives, so replies
+being written at the same moment can take the total slightly past the budget. The spend limit in the
+Anthropic console is still the one that matters.
+
+(A local run without MongoDB keeps these counts in memory. Production always uses MongoDB.)
 
 ## 10. Running it
 

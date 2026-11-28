@@ -11,17 +11,17 @@ const router = express.Router();
 
 // Brute-force protection. Failed sign-ins are counted per IP + email and per IP;
 // every registration attempt is counted per IP.
-const loginByAccount = new RateLimiter({ max: 8, windowMs: 15 * 60 * 1000 });
-const loginByIp = new RateLimiter({ max: 40, windowMs: 15 * 60 * 1000 });
-const registerByIp = new RateLimiter({ max: 10, windowMs: 60 * 60 * 1000 });
+const loginByAccount = new RateLimiter({ name: 'login-account', max: 8, windowMs: 15 * 60 * 1000 });
+const loginByIp = new RateLimiter({ name: 'login-ip', max: 40, windowMs: 15 * 60 * 1000 });
+const registerByIp = new RateLimiter({ name: 'register-ip', max: 10, windowMs: 60 * 60 * 1000 });
 
 // Email links. Every request to /forgot-password counts, whether or not the address belongs to an
 // account, so the limits cannot be used to find out which addresses do. They also stop the form
 // from being used to fill someone's inbox.
-const forgotByIp = new RateLimiter({ max: 10, windowMs: 60 * 60 * 1000 });
-const forgotByEmail = new RateLimiter({ max: 3, windowMs: 60 * 60 * 1000 });
-const badLinksByIp = new RateLimiter({ max: 15, windowMs: 15 * 60 * 1000 });
-const resendByUser = new RateLimiter({ max: 3, windowMs: 60 * 60 * 1000 });
+const forgotByIp = new RateLimiter({ name: 'forgot-ip', max: 10, windowMs: 60 * 60 * 1000 });
+const forgotByEmail = new RateLimiter({ name: 'forgot-email', max: 3, windowMs: 60 * 60 * 1000 });
+const badLinksByIp = new RateLimiter({ name: 'bad-links-ip', max: 15, windowMs: 15 * 60 * 1000 });
+const resendByUser = new RateLimiter({ name: 'resend-user', max: 3, windowMs: 60 * 60 * 1000 });
 
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
 
@@ -50,15 +50,13 @@ router.post('/register', wrap(async (req, res) => {
   const store = getUserStore();
   if (!store) return fail(res, 503, 'Registration is temporarily unavailable. Please try again later.');
 
-  const limit = registerByIp.check(req.ip);
-  if (limit.limited) return tooMany(res, limit.retryAfterSeconds);
-
   const { name, email, password } = req.body || {};
   const problem = validateRegistration({ name, email, password });
   if (problem) return fail(res, 400, problem);
 
   // Only attempts that pass validation count: they are the ones that cost hashing work
-  registerByIp.hit(req.ip);
+  const limit = await registerByIp.take(req.ip);
+  if (limit.limited) return tooMany(res, limit.retryAfterSeconds);
 
   let user;
   try {
@@ -95,19 +93,19 @@ router.post('/login', wrap(async (req, res) => {
   const normalized = normalizeEmail(email);
   const accountKey = `${req.ip}|${normalized}`;
   for (const [limiter, key] of [[loginByAccount, accountKey], [loginByIp, req.ip]]) {
-    const limit = limiter.check(key);
+    const limit = await limiter.check(key);
     if (limit.limited) return tooMany(res, limit.retryAfterSeconds);
   }
 
   const user = await store.authenticate(normalized, password);
   if (!user) {
-    loginByAccount.hit(accountKey);
-    loginByIp.hit(req.ip);
+    await loginByAccount.hit(accountKey);
+    await loginByIp.hit(req.ip);
     // Same message for an unknown email and a wrong password
     return fail(res, 401, 'Invalid email or password');
   }
 
-  loginByAccount.reset(accountKey);
+  await loginByAccount.reset(accountKey);
   res.status(200).json({ success: true, token: signToken(user), user });
 }));
 
@@ -128,11 +126,9 @@ router.post('/forgot-password', wrap(async (req, res) => {
 
   const normalized = normalizeEmail(email);
   for (const [limiter, key] of [[forgotByIp, req.ip], [forgotByEmail, normalized]]) {
-    const limit = limiter.check(key);
+    const limit = await limiter.take(key);
     if (limit.limited) return tooMany(res, limit.retryAfterSeconds);
   }
-  forgotByIp.hit(req.ip);
-  forgotByEmail.hit(normalized);
 
   const user = await store.findByEmail(normalized);
   if (user?.emailVerified) inBackground(sendResetEmail(user), 'password reset');
@@ -151,13 +147,13 @@ router.post('/check-reset-link', wrap(async (req, res) => {
   const store = getUserStore();
   if (!store) return fail(res, 503, 'This is temporarily unavailable. Please try again later.');
 
-  const limit = badLinksByIp.check(req.ip);
+  const limit = await badLinksByIp.check(req.ip);
   if (limit.limited) return tooMany(res, limit.retryAfterSeconds);
 
   const { token } = req.body || {};
   const userId = looksLikeToken(token) ? await store.peekAuthToken('reset', hashToken(token)) : null;
   if (!userId || !(await store.findById(userId))) {
-    badLinksByIp.hit(req.ip);
+    await badLinksByIp.hit(req.ip);
     return fail(res, 400, LINK_PROBLEM);
   }
 
@@ -172,7 +168,7 @@ router.post('/reset-password', wrap(async (req, res) => {
   const store = getUserStore();
   if (!store) return fail(res, 503, 'This is temporarily unavailable. Please try again later.');
 
-  const limit = badLinksByIp.check(req.ip);
+  const limit = await badLinksByIp.check(req.ip);
   if (limit.limited) return tooMany(res, limit.retryAfterSeconds);
 
   const { token, password } = req.body || {};
@@ -180,7 +176,7 @@ router.post('/reset-password', wrap(async (req, res) => {
   const userId = hash ? await store.peekAuthToken('reset', hash) : null;
   const user = userId ? await store.findById(userId) : null;
   if (!user) {
-    badLinksByIp.hit(req.ip);
+    await badLinksByIp.hit(req.ip);
     return fail(res, 400, LINK_PROBLEM);
   }
 
@@ -190,7 +186,7 @@ router.post('/reset-password', wrap(async (req, res) => {
 
   // Using the link up is a single step, so two requests with the same link cannot both win
   if (await store.consumeAuthToken('reset', hash) !== userId) {
-    badLinksByIp.hit(req.ip);
+    await badLinksByIp.hit(req.ip);
     return fail(res, 400, LINK_PROBLEM);
   }
 
@@ -208,13 +204,13 @@ router.post('/verify-email', wrap(async (req, res) => {
   const store = getUserStore();
   if (!store) return fail(res, 503, 'This is temporarily unavailable. Please try again later.');
 
-  const limit = badLinksByIp.check(req.ip);
+  const limit = await badLinksByIp.check(req.ip);
   if (limit.limited) return tooMany(res, limit.retryAfterSeconds);
 
   const { token } = req.body || {};
   const userId = looksLikeToken(token) ? await store.consumeAuthToken('verify', hashToken(token)) : null;
   if (!userId || !(await store.markEmailVerified(userId))) {
-    badLinksByIp.hit(req.ip);
+    await badLinksByIp.hit(req.ip);
     return fail(res, 400, LINK_PROBLEM);
   }
 
@@ -230,9 +226,8 @@ router.post('/resend-verification', protect, wrap(async (req, res) => {
   }
   if (!emailEnabled()) return fail(res, 503, 'Email is not available on this server, so a confirmation email cannot be sent.');
 
-  const limit = resendByUser.check(req.user.id);
+  const limit = await resendByUser.take(req.user.id);
   if (limit.limited) return tooMany(res, limit.retryAfterSeconds);
-  resendByUser.hit(req.user.id);
 
   inBackground(sendVerificationEmail(req.user), 'verification');
   res.status(200).json({ success: true, message: `We sent a confirmation link to ${req.user.email}. It works for 2 days.` });

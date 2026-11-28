@@ -175,8 +175,10 @@ function checkNotes(env, out) {
   out.push(days > 0
     ? result('info', `Chats are deleted ${days} day${days === 1 ? '' : 's'} after their last message`, 'Make sure the privacy policy says the same.')
     : result('info', 'Chats are kept until their owner deletes them', 'That is the default. Make sure the privacy policy says so, or set CHAT_HISTORY_DAYS.'));
-  out.push(result('info', 'Run exactly one copy of the app',
-    'Sign-in limits, the AI allowances and the daily AI budget are kept in the memory of one process. With two copies each has its own count, so every limit doubles. See docs/DEPLOYMENT.md before you scale.'));
+  if (days > 0 && !text(env.CRON_SECRET)) {
+    out.push(result('info', 'On Vercel, deleting old chats needs CRON_SECRET',
+      'A server started with npm start deletes them by itself. On Vercel the daily clean-up stays switched off until CRON_SECRET (a random value of 16 characters or more) is set, so old chats are never deleted. See docs/DEPLOYMENT.md.'));
+  }
 }
 
 export async function runProductionChecks(env, deps) {

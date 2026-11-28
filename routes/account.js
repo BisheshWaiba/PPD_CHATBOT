@@ -12,7 +12,7 @@ router.use(protect);
 // Deleting an account cannot be undone, so it asks for the password again. A stolen sign-in
 // (a token) alone is therefore not enough, and the password cannot be guessed through this door:
 // after a few wrong tries the account has to wait.
-const wrongPasswords = new RateLimiter({ max: 5, windowMs: 15 * 60 * 1000 });
+const wrongPasswords = new RateLimiter({ name: 'wrong-password', max: 5, windowMs: 15 * 60 * 1000 });
 
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
 const wrap = handler => (req, res, next) => handler(req, res, next).catch(next);
@@ -50,7 +50,7 @@ router.delete('/', wrap(async (req, res) => {
   const { password } = req.body || {};
   if (typeof password !== 'string' || !password) return fail(res, 400, 'Please enter your password to confirm');
 
-  const limit = wrongPasswords.check(req.user.id);
+  const limit = await wrongPasswords.check(req.user.id);
   if (limit.limited) {
     const minutes = Math.max(1, Math.ceil(limit.retryAfterSeconds / 60));
     res.set('Retry-After', String(limit.retryAfterSeconds));
@@ -61,10 +61,10 @@ router.delete('/', wrap(async (req, res) => {
   // would sign the person out for a typo.
   const verified = await store.authenticate(req.user.email, password);
   if (!verified || verified.id !== req.user.id) {
-    wrongPasswords.hit(req.user.id);
+    await wrongPasswords.hit(req.user.id);
     return fail(res, 403, 'That password is not correct');
   }
-  wrongPasswords.reset(req.user.id);
+  await wrongPasswords.reset(req.user.id);
 
   // The saved chats first, the account last: if anything stops halfway the person can simply
   // try again, and nothing is left behind without an owner

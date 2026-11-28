@@ -209,7 +209,7 @@
             </tr>
             <tr>
               <td>Short-lived records</td>
-              <td>When you sign out, a record of that sign-in is kept until it would have run out anyway, so that it cannot be used again. A link for confirming your email or choosing a new password is kept (only in a form that cannot be used to rebuild the link) until it expires, after 2 days or 1 hour. To slow down people guessing passwords, we count recent sign-in attempts by network address and email, in the server's memory, for a few minutes or hours.</td>
+              <td>When you sign out, a record of that sign-in is kept until it would have run out anyway, so that it cannot be used again. A link for confirming your email or choosing a new password is kept (only in a form that cannot be used to rebuild the link) until it expires, after 2 days or 1 hour. To slow down people guessing passwords or overloading the site, we count recent sign-in attempts by network address and email, and how often an account saves messages or asks for an AI reply. These counts last from a few minutes up to a day, and in our database they are labelled only with a scrambled code, not with the address, the email or the account.</td>
             </tr>
             <tr>
               <td>The network address you connect from</td>

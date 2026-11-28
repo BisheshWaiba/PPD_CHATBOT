@@ -1,4 +1,6 @@
 import { estimateCost, dearestCost } from './assistant.js';
+import DailySpend from '../models/DailySpend.js';
+import { getUserStore } from './userStore.js';
 
 // A ceiling on what the AI conversation may cost in one day, across everybody.
 //
@@ -11,8 +13,9 @@ import { estimateCost, dearestCost } from './assistant.js';
 // This is a second line of defence. The real limit is the spend limit set in the Anthropic
 // console, which also covers a bug in this code.
 //
-// The running total is kept in memory, so a restart starts the day again from zero. Run one
-// instance (see docs/DEPLOYMENT.md): two instances would each have their own total.
+// With MongoDB one total is kept there for every copy of the app: refreshSpend() reads it and
+// recordSpend() adds to it. Without it, on a local run using the user file, the total lives in
+// memory and a restart starts the day again from zero.
 
 let day = null;
 let spent = 0;
@@ -32,6 +35,17 @@ function rollOver(now) {
 export function dailyBudget() {
   const value = Number(process.env.ASSISTANT_DAILY_BUDGET_USD);
   return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+const shared = () => getUserStore()?.kind === 'mongo';
+const KEEP_MS = 3 * 24 * 60 * 60 * 1000;
+
+// Fetch today's shared total before asking whether the budget is reached
+export async function refreshSpend(now = Date.now()) {
+  if (!shared() || !dailyBudget()) return;
+  rollOver(now);
+  const stored = await DailySpend.findById(day).lean();
+  spent = stored?.spent ?? 0;
 }
 
 export function spentToday(now = Date.now()) {
@@ -59,6 +73,11 @@ export function recordSpend(dollars, now = Date.now()) {
     announced = true;
     console.warn(`[assistant] today's AI budget of $${limit} is used up ($${spent.toFixed(2)} spent). The chat uses its fixed replies until midnight UTC.`);
   }
+  if (!shared()) return undefined;
+  // Await this: a copy paused after answering must have written the cost down first. A failure to
+  // write must not lose the reply that has already been paid for.
+  return DailySpend.updateOne({ _id: day }, { $inc: { spent: dollars }, $setOnInsert: { expiresAt: new Date(now + KEEP_MS) } }, { upsert: true })
+    .catch(error => console.error(`[assistant] could not record the AI cost: ${error.name}`));
 }
 
 // For tests

@@ -12,6 +12,7 @@ router.use(protect);
 // Saving happens in the background while someone chats, so this is generous. It only stops
 // a runaway script. Tests lower it with HISTORY_RATE_LIMIT.
 const writesByUser = new RateLimiter({
+  name: 'history-writes',
   max: Number(process.env.HISTORY_RATE_LIMIT) || 120,
   windowMs: 60 * 1000
 });
@@ -31,15 +32,14 @@ router.use((req, res, next) => {
 });
 
 // Counts one write for the signed-in user, or answers 429 and returns false
-function allowWrite(req, res) {
-  const limit = writesByUser.check(req.user.id);
+async function allowWrite(req, res) {
+  const limit = await writesByUser.take(req.user.id);
   if (limit.limited) {
     const seconds = Math.max(1, limit.retryAfterSeconds);
     res.set('Retry-After', String(seconds));
     fail(res, 429, `Too many requests. Please try again in ${seconds} second${seconds === 1 ? '' : 's'}.`);
     return false;
   }
-  writesByUser.hit(req.user.id);
   return true;
 }
 
@@ -54,7 +54,7 @@ router.get('/', wrap(async (req, res) => {
 // @route   POST /api/v1/conversations
 // @desc    Start a saved chat
 router.post('/', wrap(async (req, res) => {
-  if (!allowWrite(req, res)) return;
+  if (!(await allowWrite(req, res))) return;
   try {
     const chat = await getHistoryStore().create(req.user.id);
     res.status(201).json({ success: true, data: chat });
@@ -84,7 +84,7 @@ router.get('/:id', wrap(async (req, res) => {
 // @desc    Add messages to a saved chat: { messages: [{ role: "user" | "bot", text }] }
 router.post('/:id/messages', wrap(async (req, res) => {
   if (!ID.test(req.params.id)) return notFound(res);
-  if (!allowWrite(req, res)) return;
+  if (!(await allowWrite(req, res))) return;
 
   const entries = req.body?.messages;
   const problem = validateHistoryEntries(entries);

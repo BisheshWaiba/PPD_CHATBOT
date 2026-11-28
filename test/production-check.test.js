@@ -167,8 +167,15 @@ test('how long chats are kept is mentioned either way, so the policy can be matc
   assert.match(find(await run({ CHAT_HISTORY_DAYS: undefined }), /Chats are kept until/).title, /kept until their owner deletes/);
 });
 
-test('the note about running one copy is always there', async () => {
-  assert.ok(find(await run(), /exactly one copy/));
+test('with chat expiry on and no CRON_SECRET, it says what Vercel needs', async () => {
+  const note = /On Vercel, deleting old chats needs CRON_SECRET/;
+  assert.equal(find(await run(), note).level, 'info');
+  assert.equal(find(await run({ CRON_SECRET: 'a-cron-secret-of-some-length' }), note), undefined);
+  assert.equal(find(await run({ CHAT_HISTORY_DAYS: undefined }), note), undefined);
+});
+
+test('it no longer asks for exactly one copy: the limits are shared through the database', async () => {
+  assert.equal(find(await run(), /exactly one copy/), undefined);
 });
 
 test('no secret ever appears in the results, whatever is wrong', async () => {

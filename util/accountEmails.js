@@ -1,3 +1,4 @@
+import { waitUntil } from '@vercel/functions';
 import { appUrl, sendMail, mailMode } from './mailer.js';
 import { issueToken } from './authTokens.js';
 import { getUserStore } from './userStore.js';
@@ -12,10 +13,12 @@ const greeting = user => `Hello ${String(user.name || '').split(' ')[0] || 'ther
 // the person's address or the link in it: a mail server's own message often repeats the address,
 // so only its error code is kept.
 export function inBackground(work, what) {
-  work.catch(error => {
+  // On Vercel a copy of the app may be paused as soon as it has answered, which would stop an email
+  // half way: waitUntil keeps it running until the work is done. Elsewhere it does nothing.
+  waitUntil(work.catch(error => {
     const code = [error?.code || error?.name || 'error', error?.responseCode].filter(Boolean).join(' ');
     console.error(`[mail] could not send the ${what} email: ${code}`);
-  });
+  }));
 }
 
 export async function sendResetEmail(user) {

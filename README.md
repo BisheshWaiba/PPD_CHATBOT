@@ -60,11 +60,14 @@ Open http://localhost:8004. If MongoDB is not reachable in development, accounts
   site and never inline, so put page code in a file under `public/js/` (see `public/js/pages/`)
   and not in a `<script>` block or an `onclick=""` attribute: the browser will refuse it.
   Inline styles and Google Fonts are allowed. In production the pages also refuse to be framed.
+  Vercel serves the files itself, so `vercel.json` repeats these headers: change both together (a
+  test compares them).
 - **Protected pages:** put `data-require-auth` on `<body>` and include `/js/auth.js`. The page
   stays hidden until the server confirms the session, then redirects to
   `/login.html?next=<page>` if it is not valid.
 - **Rate limits:** 8 failed sign-ins per account and 40 per IP in 15 minutes; 10 registrations
-  per IP per hour. Set `TRUST_PROXY=true` behind a reverse proxy so the real IP is used.
+  per IP per hour. Set `TRUST_PROXY=true` behind a reverse proxy so the real IP is used. With
+  MongoDB the counts are kept there, so every copy of the app shares them.
 - **Forgotten passwords and email confirmation:** see below.
 
 ### Forgotten passwords and email confirmation
@@ -369,7 +372,7 @@ through your mail provider) and, when the AI conversation is on, the AI provider
 
 Putting Sutkeri online for real people is a bigger step than running it on your computer. Read
 **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**: the database, email, HTTPS, the AI spend limit, the
-privacy policy, and why to run exactly one copy. Then run `npm run check:production`. It looks at
+privacy policy, and the steps for Vercel. Then run `npm run check:production`. It looks at
 your settings, connects to the database and the mail server (nothing is written or sent), and
 lists what must be fixed, what is risky and what is fine, without printing a secret. In short:
 
@@ -383,8 +386,10 @@ lists what must be fixed, what is risky and what is fine, without printing a sec
   and read by someone qualified. The launch check fails until it is
 - Every sourced health answer in `public/js/knowledge.js` read and signed by a clinician. The
   launch check fails until it is
-- Exactly **one** running copy: the rate limits and the AI budget live in the memory of one process
-- A host health check on `GET /healthz` (200 when the app and its database are up, else 503)
+- On a server host, a health check on `GET /healthz` (200 when the app and its database are up,
+  else 503)
+- On Vercel, `CRON_SECRET` if saved chats should expire
+- After deploying, `npm run check:deploy -- https://your-address` checks what visitors get
 
 ## License
 
