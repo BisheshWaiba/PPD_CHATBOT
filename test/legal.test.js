@@ -177,8 +177,16 @@ test('it says the password is only kept scrambled, and the code uses a one-way h
 });
 
 test('no page still claims that answers are kept only in the browser: chats are saved to the account', () => {
+  // "stay on your device" is left out of the first pattern: the privacy policy says it, truthfully,
+  // about the copy in the browser. Said about the answers themselves it is caught by the second.
+  const onlyHere = [
+    /\b(stays?|remains?) (in|on) (your|this|the) (own )?browser/i,
+    /\banswers (stay|remain) on (your|this|the) (own )?device/i,
+    /\bonly (in|on) (your|this|the) (own )?(browser|device)/i,
+    /\bnever leaves? (your|this|the) (own )?(browser|device)/i
+  ];
   for (const file of fs.readdirSync(publicDir).filter(name => name.endsWith('.html'))) {
-    assert.doesNotMatch(visibleText(page(file)), /saved only in your own browser|only in your own browser|stored only in your browser/i, file);
+    for (const claim of onlyHere) assert.doesNotMatch(visibleText(page(file)), claim, file);
   }
   // And what the home page now says is what the policy and the chat say
   assert.match(visibleText(page('home.html')), /Your chats are saved to your account/);
