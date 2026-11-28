@@ -288,6 +288,198 @@
           display: none;
         }
       }
+
+      /* Only a phone shows these (below) */
+      .phone-only,
+      .chat-month,
+      .chat-card-mark,
+      .chat-card-title,
+      .chat-card-summary,
+      .chat-card-go {
+        display: none;
+      }
+
+      /* Phones, upright or sideways: the history as an app screen, with the bottom bar */
+      @media screen and (max-width: 600px), screen and (max-width: 950px) and (max-height: 500px) {
+        .site-header,
+        .history-footer,
+        .wide-only {
+          display: none;
+        }
+
+        span.phone-only {
+          display: inline;
+        }
+
+        .history-page {
+          padding: 30px 0 112px;
+        }
+
+        .history-wrap {
+          max-width: 560px;
+        }
+
+        .history-intro h1 {
+          margin-bottom: 6px;
+          font-size: 32px;
+        }
+
+        .history-intro p {
+          font-size: 15px;
+        }
+
+        .status {
+          min-height: 0;
+          margin-top: 14px;
+        }
+
+        .chat-list {
+          gap: 10px;
+          margin-top: 6px;
+        }
+
+        .chat-month {
+          display: block;
+          margin-top: 8px;
+          font-size: 14px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: var(--muted);
+        }
+
+        /* A picture or the score, then the name, what it was about, and when */
+        .chat-card {
+          display: grid;
+          grid-template-columns: 56px auto 1fr 18px;
+          grid-template-areas:
+            "mark title title go"
+            "mark said  said  go"
+            "mark when  count go";
+          align-items: center;
+          gap: 2px 0;
+          padding: 14px;
+          border-radius: 22px;
+        }
+
+        .chat-card-mark {
+          grid-area: mark;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 56px;
+          height: 56px;
+          border-radius: 18px;
+          background: var(--blush);
+          color: var(--berry-dark);
+          font-family: var(--display);
+          font-size: 24px;
+          font-weight: 700;
+        }
+
+        .chat-card-mark .icon {
+          width: 26px;
+          height: 26px;
+        }
+
+        .is-flag .chat-card-mark {
+          background: var(--amber-bg);
+          color: var(--amber-ink);
+        }
+
+        .is-ok .chat-card-mark {
+          background: var(--sage-bg);
+          color: var(--sage-ink);
+        }
+
+        .chat-card > :not(.chat-card-mark, .chat-card-go) {
+          padding-left: 14px;
+        }
+
+        .chat-card > .chat-card-count {
+          padding-left: 0;
+        }
+
+        .chat-card-title {
+          grid-area: title;
+          display: block;
+          font-size: 16px;
+          font-weight: 700;
+        }
+
+        .chat-card-preview,
+        .chat-card-summary {
+          grid-area: said;
+          min-width: 0;
+          font-size: 14px;
+          font-weight: 500;
+          color: var(--ink-soft);
+        }
+
+        .chat-card-preview {
+          overflow: hidden;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+        }
+
+        .is-checkin .chat-card-preview,
+        .is-checkin .chat-card-count {
+          display: none;
+        }
+
+        .is-checkin .chat-card-summary {
+          display: block;
+        }
+
+        .chat-card-when {
+          grid-area: when;
+          font-size: 13px;
+          font-weight: 500;
+          color: var(--muted);
+        }
+
+        .chat-card-count {
+          grid-area: count;
+          font-size: 13px;
+        }
+
+        .chat-card-count::before {
+          content: '\00a0\00b7\00a0';
+        }
+
+        .chat-card-go {
+          grid-area: go;
+          display: block;
+          width: 18px;
+          height: 18px;
+          stroke-width: 2.4;
+        }
+
+        /* The bottom bar starts a check-in, so only deleting is left here, as a quiet button */
+        .history-actions {
+          align-items: center;
+          margin-top: 14px;
+        }
+
+        #list-actions .pill-primary,
+        #chat-actions .pill-primary {
+          display: none;
+        }
+
+        .history-actions .pill:not(.is-armed):not(.pill-primary) {
+          border-color: transparent;
+          background: transparent;
+          font-weight: 700;
+        }
+
+        #empty-actions {
+          align-items: stretch;
+        }
+
+        #empty-actions .pill.phone-only {
+          display: inline-flex;
+        }
+      }
     </style>
   </head>
   <body data-require-auth>
@@ -298,6 +490,12 @@
         <circle cx="18" cy="18" r="8.5" fill="none" stroke="#FCE3D0" stroke-width="3"/>
         <circle cx="18" cy="18" r="2.8" fill="#FCE3D0"/>
       </symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2.4-3A8 8 0 1 1 21 12z"/></symbol>
+      <symbol id="i-checkin" viewBox="0 0 24 24"><path d="M9 3h6v4H9zM9 5H5v16h14V5h-4M8.5 14l2.5 2.5 4.5-5"/></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
     </svg>
 
     <header class="site-header">
@@ -329,10 +527,10 @@
         <!-- All saved chats -->
         <section id="list-view" aria-labelledby="list-title">
           <div class="history-intro">
-            <h1 id="list-title">Chat history</h1>
-            <p>Your chats are saved to your account so you can look back at them whenever you like. Only you can see them, and you can delete any chat, or all of them, at any time.</p>
+            <h1 id="list-title"><span class="wide-only">Chat history</span><span class="phone-only">History</span></h1>
+            <p><span class="wide-only">Your chats are saved to your account so you can look back at them whenever you like. Only you can see them, and you can delete any chat, or all of them, at any time.</span><span class="phone-only">Saved to your account. Only you can see these.</span></p>
             <p id="retention-note" class="chat-meta" hidden></p>
-            <p class="chat-meta">Want a copy of everything, or to delete your whole account? Go to <a href="/account.html" class="text-link">Account &amp; privacy</a>.</p>
+            <p class="chat-meta wide-only">Want a copy of everything, or to delete your whole account? Go to <a href="/account.html" class="text-link">Account &amp; privacy</a>.</p>
           </div>
 
           <p id="status" class="status" role="status"></p>
@@ -344,7 +542,8 @@
           </div>
 
           <div id="empty-actions" class="history-actions" hidden>
-            <a href="/chat.html" class="pill pill-primary">Start a check-in</a>
+            <a href="/chat.html" class="pill pill-primary wide-only">Start a check-in</a>
+            <a href="/check-in.html" class="pill pill-primary phone-only">Start a check-in</a>
           </div>
         </section>
 
@@ -376,6 +575,14 @@
         </div>
       </div>
     </footer>
+
+    <nav class="app-tabs is-page" aria-label="App">
+      <a href="/"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></span>Home</a>
+      <a href="/chat.html"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>Chat</a>
+      <a href="/check-in.html" class="tab-checkin"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-checkin"/></svg></span>Check-in</a>
+      <a href="/history.html" aria-current="page"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg></span>History</a>
+      <a href="/#help-now" class="tab-help"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>Help</a>
+    </nav>
 
     <script src="/js/auth.js"></script>
     <script src="/js/pages/history.js" type="module"></script>

@@ -8,6 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { buildEpdsResults, checkInSummary, PPD_INFO } from '../public/js/chat-logic.js';
+import { checkInTitle, readCheckIn, monthLabel } from '../public/js/history-format.js';
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const read = file => fs.readFileSync(path.join(publicDir, file), 'utf8');
@@ -89,7 +90,7 @@ test('the one-question check-in needs a sign-in, picks no answer itself and offe
   const numbers = (html, kind) => [...html.matchAll(new RegExp(`href="(tel:[+\\d]+)" class="${kind}`, 'g'))].map(match => match[1]);
   assert.deepEqual(numbers(page, 'call-card'), numbers(read('chat.html'), 'help-link'));
   // The questions, scoring and result are the shared ones, and nothing of its own
-  assert.match(script, /import \{ EPDS_LENGTH, EPDS_QUESTIONS, buildEpdsResults \} from '\.\.\/chat-logic\.js'/);
+  assert.match(script, /import \{ EPDS_LENGTH, EPDS_QUESTIONS, buildEpdsResults, scoreEpds \} from '\.\.\/chat-logic\.js'/);
   assert.match(script, /createRecorder/, 'a finished check-in is saved to the account, as the privacy policy says');
 });
 
@@ -115,6 +116,28 @@ test('the phone result screen hides nothing from a printed report, and every hid
   assert.deepEqual(rows, panels);
   assert.doesNotMatch(phone, /\.safety\s*\{[^}]*display:\s*none/, 'the notice about question 10 is never hidden');
   assert.match(report, /<div class="result-help phone-only no-print">[\s\S]*?href="tel:1166"/);
+});
+
+test('History reads back the check-in the check-in screen saved', () => {
+  assert.deepEqual(readCheckIn(checkInTitle(14, false)), { score: 14, flagged: true, summary: 'Possible depression' });
+  assert.deepEqual(readCheckIn(checkInTitle(9, false)), { score: 9, flagged: false, summary: 'Below the usual cut-off' });
+  // Thoughts of self-harm are never shown as an all-clear, however low the score
+  assert.deepEqual(readCheckIn(checkInTitle(1, true)), { score: 1, flagged: true, summary: 'Please reach out for support' });
+  assert.deepEqual(readCheckIn('Check-in (10 questions)'), { score: null, flagged: false, summary: '10 questions' });
+  for (const other of ['Check-in: 31/30', 'Check-in: 5/30 and more', 'I did a check-in', '', undefined]) {
+    assert.equal(readCheckIn(other), null, String(other));
+  }
+  const now = new Date('2026-11-28T10:00:00Z');
+  assert.equal(monthLabel('2026-11-02T10:00:00Z', { now, locale: 'en-GB', timeZone: 'UTC' }), 'This month');
+  assert.equal(monthLabel('2025-11-02T10:00:00Z', { now, locale: 'en-GB', timeZone: 'UTC' }), 'November 2025');
+});
+
+test('the bottom bar is one set of styles, and History has it with every tab leading somewhere', () => {
+  assert.match(read('css/site.css'), /\.app-tabs\.is-page,\s*html\.signed-in \.app-tabs\s*\{/);
+  const history = read('history.html');
+  const bar = history.slice(history.indexOf('<nav class="app-tabs is-page"'), history.indexOf('</nav>', history.indexOf('<nav class="app-tabs is-page"')));
+  assert.deepEqual([...bar.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]), ['/', '/chat.html', '/check-in.html', '/history.html', '/#help-now']);
+  assert.match(bar, /href="\/history\.html" aria-current="page"/);
 });
 
 test('a list is only hidden while the buttons that repeat it are there', () => {

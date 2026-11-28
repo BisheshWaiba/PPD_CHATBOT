@@ -1199,71 +1199,7 @@
           font-weight: 700;
         }
 
-        html.signed-in .app-tabs {
-          position: fixed;
-          right: 0;
-          bottom: 0;
-          left: 0;
-          z-index: 30;
-          display: grid;
-          grid-template-columns: repeat(5, minmax(0, 1fr));
-          align-items: end;
-          padding: 8px 8px calc(12px + env(safe-area-inset-bottom));
-          border-top: 1px solid var(--line);
-          background: var(--surface);
-        }
-
-        .app-tabs a {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 4px;
-          min-height: 52px;
-          font-size: 12px;
-          font-weight: 600;
-          color: var(--muted);
-        }
-
-        .tab-icon {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 52px;
-          height: 30px;
-          border-radius: 999px;
-        }
-
-        .app-tabs .icon {
-          width: 22px;
-          height: 22px;
-        }
-
-        .app-tabs .tab-checkin {
-          color: var(--ink);
-        }
-
-        .tab-checkin .tab-icon {
-          box-sizing: content-box;
-          width: 56px;
-          height: 56px;
-          margin-top: -26px;
-          border: 4px solid var(--ground);
-          background: var(--berry);
-          color: #FFFFFF;
-        }
-
-        .app-tabs .tab-help {
-          color: var(--berry-dark);
-          font-weight: 700;
-        }
-
-        /* The tab you are on: Home, or Help while the help screen is open */
-        .app-tabs .tab-home {
-          color: var(--ink);
-          font-weight: 700;
-        }
-
-        .tab-home .tab-icon,
+        /* On the help screen, Help is the tab you are on */
         .help-now:target ~ .app-tabs .tab-help .tab-icon {
           background: var(--blush);
         }
@@ -1489,19 +1425,6 @@
         .help-now-head p {
           font-size: 15px;
         }
-
-        /* A lower tab bar, so more of the screen is left */
-        html.signed-in .app-tabs {
-          padding-top: 4px;
-          padding-bottom: 4px;
-        }
-
-        .tab-checkin .tab-icon {
-          width: 52px;
-          height: 30px;
-          margin-top: 0;
-          border: 0;
-        }
       }
     </style>
   </head>
@@ -1650,7 +1573,7 @@
     </div>
 
     <nav class="app-tabs" aria-label="App">
-      <a href="#" class="tab-home"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></span>Home</a>
+      <a href="#" class="tab-home" aria-current="page"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></span>Home</a>
       <a href="/chat.html"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>Chat</a>
       <a href="/check-in.html" class="tab-checkin"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-checkin"/></svg></span>Check-in</a>
       <a href="/history.html"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg></span>History</a>

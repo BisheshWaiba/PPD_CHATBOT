@@ -1,4 +1,4 @@
-import { plainText, formatWhen, countLabel } from '/js/history-format.js';
+import { plainText, formatWhen, countLabel, readCheckIn, monthLabel } from '/js/history-format.js';
 import { confirmable } from '/js/confirm-button.js';
 
 // The History page: the list of saved chats, and one saved chat at a time (?c=<id>).
@@ -15,6 +15,17 @@ function el(tag, className, text) {
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
+}
+
+// One of the icons defined at the top of history.html
+function icon(name, className = 'icon') {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', className);
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', `#${name}`);
+  svg.append(use);
+  return svg;
 }
 
 // ---------- The list ----------
@@ -60,13 +71,31 @@ async function showList(note) {
   }
 
   status.textContent = note || '';
+  let month = '';
   for (const chat of chats) {
+    const heading = monthLabel(chat.updatedAt);
+    if (heading !== month) {
+      month = heading;
+      list.append(el('li', 'chat-month', heading)); // shown on phones
+    }
+    const checkIn = readCheckIn(chat.preview);
     const link = el('a', 'chat-card');
     link.href = `/history.html?c=${encodeURIComponent(chat.id)}`;
+    if (checkIn) {
+      link.classList.add('is-checkin');
+      if (checkIn.score !== null) link.classList.add(checkIn.flagged ? 'is-flag' : 'is-ok');
+    }
+    // The picture, the name, what a score means and the arrow are shown on phones
+    const mark = el('span', 'chat-card-mark', checkIn?.score ?? undefined);
+    if (!mark.textContent) mark.append(icon(checkIn ? 'i-checkin' : 'i-chat'));
     link.append(
+      mark,
+      el('span', 'chat-card-title', checkIn ? 'Check-in' : 'Chat'),
       el('span', 'chat-card-when', formatWhen(chat.updatedAt)),
       el('span', 'chat-card-preview', chat.preview || 'Chat with no messages from you'),
-      el('span', 'chat-card-count', countLabel(chat.messageCount))
+      el('span', 'chat-card-summary', checkIn?.summary ?? ''),
+      el('span', 'chat-card-count', countLabel(chat.messageCount)),
+      icon('i-chevron', 'icon chat-card-go')
     );
     const item = el('li');
     item.append(link);

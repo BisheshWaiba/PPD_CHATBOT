@@ -1,7 +1,8 @@
 // The check-in, one question to a screen (check-in.html). The questions, the scoring and the
 // result's wording are the ones the chat uses, and a finished check-in is kept the same way: in
 // this browser for the report page, and in the account's history.
-import { EPDS_LENGTH, EPDS_QUESTIONS, buildEpdsResults } from '../chat-logic.js';
+import { EPDS_LENGTH, EPDS_QUESTIONS, buildEpdsResults, scoreEpds } from '../chat-logic.js';
+import { checkInTitle } from '../history-format.js';
 import { createRecorder } from '../history-recorder.js';
 
 const SAVE_WAIT_MS = 6000; // how long the result waits for saving before saying it did not work
@@ -113,7 +114,8 @@ async function finish() {
 
   // For the account's history, as a conversation
   const questions = EPDS_QUESTIONS[language];
-  recorder.record('user', `Check-in (${EPDS_LENGTH} questions)`);
+  const { score, selfHarm } = scoreEpds(answers);
+  recorder.record('user', checkInTitle(score, selfHarm));
   answers.forEach((answer, i) => {
     recorder.record('bot', `Question ${i + 1} of ${EPDS_LENGTH}: ${questions[i].q}`);
     recorder.record('user', questions[i].a[answer - 1]);
