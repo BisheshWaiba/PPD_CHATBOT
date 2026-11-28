@@ -674,6 +674,81 @@
         .cta-card {
           padding: 40px 24px;
         }
+
+        .hero {
+          padding: 24px 0 0;
+        }
+
+        .hero-inner {
+          gap: 40px;
+        }
+
+        .hero-copy {
+          gap: 20px;
+        }
+
+        .hero h1 {
+          font-size: clamp(40px, 12.5vw, 56px);
+        }
+
+        .lead {
+          font-size: 18px;
+        }
+
+        /* Buttons the full width of the screen */
+        .cta-row {
+          flex-direction: column;
+          align-items: stretch;
+          align-self: stretch;
+          gap: 12px;
+        }
+
+        .btn {
+          justify-content: center;
+        }
+
+        /* The two sample cards sit one under the other, so neither covers the other */
+        .hero-visual {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          min-height: 0;
+          padding-bottom: 40px;
+        }
+
+        .chat-card {
+          position: relative;
+          top: 0;
+          width: 90%;
+        }
+
+        .summary-card {
+          position: relative;
+          bottom: 0;
+          align-self: flex-end;
+          width: 82%;
+        }
+
+        .how,
+        .why,
+        .report {
+          padding: 56px 0;
+        }
+
+        .crisis,
+        .cta {
+          padding-bottom: 56px;
+        }
+
+        .crisis-copy {
+          flex-direction: column;
+        }
+
+        .crisis-call,
+        .crisis-call > .btn,
+        .cta-card > .btn {
+          align-self: stretch;
+        }
       }
 
       @media (max-width: 700px) {

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
     <title>Sutkeri — Postpartum Care Assistant</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -536,43 +536,55 @@
         }
       }
 
-      @media (max-width: 600px) {
+      /* Phones, upright or sideways */
+      @media (max-width: 600px), (max-width: 950px) and (max-height: 500px) {
         .chat-app {
-          min-height: 480px;
+          position: relative;
+          min-height: 0;
         }
 
-        /* One row, so the account menu has room to open on a narrow phone */
+        /* One bar for everything: the logo, History, New check-in and the account */
         .chat-topbar .header-inner {
           flex-wrap: nowrap;
-          gap: 12px;
-          min-height: 64px;
-          padding: 8px 16px;
+          gap: 8px;
+          min-height: 60px;
+          padding: 8px 12px;
         }
 
-        .chat-topbar .nav-links {
-          flex-wrap: nowrap;
+        .chat-topbar .logo-mark {
+          width: 32px;
+          height: 32px;
         }
 
-        .chat-topbar .nav-link:not(.active) {
+        .chat-topbar .logo-text {
+          font-size: 22px;
+        }
+
+        /* The page links are one tap away through the logo, and this page is the assistant */
+        .chat-topbar .nav-link {
           display: none;
         }
 
+        /* The two chat buttons move up into the bar, beside the account */
         .chat-head {
-          flex-wrap: nowrap;
-          padding: 12px 16px;
+          position: absolute;
+          top: 8px;
+          right: 64px;
+          padding: 0;
+          border: 0;
         }
 
-        .chat-head h1 {
-          font-size: 19px;
+        /* The title is still read out by screen readers */
+        .chat-head-id {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0 0 0 0);
         }
 
-        .chat-head p {
-          display: none;
-        }
-
-        .chat-head-mark {
-          width: 40px;
-          height: 40px;
+        .chat-head-actions {
+          gap: 8px;
         }
 
         .new-chat {
@@ -589,26 +601,156 @@
           clip: rect(0 0 0 0);
         }
 
+        .help-bar {
+          padding: 6px 12px;
+        }
+
         .chat-container {
-          gap: 16px;
-          padding: 20px 16px;
+          gap: 14px;
+          padding: 14px 12px;
+          overscroll-behavior: contain;
+        }
+
+        .message {
+          gap: 8px;
+        }
+
+        .bot-message .message-avatar {
+          width: 28px;
+          height: 28px;
         }
 
         .message-content {
-          padding: 12px 16px;
+          padding: 12px 14px;
           font-size: 16px;
+          line-height: 1.45;
+        }
+
+        .message-content p {
+          margin-bottom: 0.45em;
+        }
+
+        .message-content p:last-child {
+          margin-bottom: 0;
         }
 
         .user-message {
           max-width: 85%;
         }
 
-        .chat-composer {
-          padding: 12px 16px 16px;
+        /* The answer buttons say the same as the numbered list above them, so show them once.
+           The list comes back when the buttons go. */
+        .message-content:has(.quick-replies) .option-line {
+          display: none;
         }
 
-        .nav-links {
-          gap: 0 12px;
+        .quick-replies {
+          margin-top: 10px;
+        }
+
+        /* One or two short answers (Continue, Yes / No) stay in sight under a long message */
+        .quick-replies:not(.stacked) {
+          position: sticky;
+          bottom: -14px;
+          margin: 4px -14px -12px;
+          padding: 10px 14px 12px;
+          border-top: 1px solid var(--line);
+          border-radius: 0 0 21px 21px;
+          background: var(--surface);
+        }
+
+        .chat-composer {
+          padding: 8px 12px 10px;
+        }
+
+        .chat-input {
+          padding: 4px 4px 4px 18px;
+        }
+
+        .chat-input input {
+          height: 44px;
+          font-size: 16px;
+        }
+
+        .chat-input button {
+          width: 44px;
+          height: 44px;
+        }
+
+        .chat-note {
+          margin-top: 6px;
+          font-size: 12px;
+          line-height: 1.35;
+        }
+      }
+
+      /* Very narrow phones: the bubbles get the width the picture would take */
+      @media (max-width: 360px) {
+        .bot-message .message-avatar {
+          display: none;
+        }
+      }
+
+      /* Not much height (a small phone, a phone sideways, the keyboard open): the questions and
+         their answers come first. The welcome message says what the note under the box says. */
+      @media (max-width: 950px) and (max-height: 600px) {
+        .chat-note {
+          display: none;
+        }
+
+        .chat-topbar .header-inner {
+          min-height: 52px;
+          padding-top: 4px;
+          padding-bottom: 4px;
+        }
+
+        .chat-head {
+          top: 4px;
+        }
+
+        .help-bar {
+          padding-top: 4px;
+          padding-bottom: 4px;
+        }
+
+        .chat-container {
+          gap: 10px;
+          padding-top: 8px;
+          padding-bottom: 8px;
+        }
+
+        .message-content {
+          padding: 10px 12px;
+          font-size: 15px;
+        }
+
+        /* The hint under a list of answers, such as how to go back */
+        .message-content:has(.quick-replies) .option-line ~ p:not(.option-line) {
+          font-size: 13px;
+          color: var(--muted);
+        }
+
+        .quick-replies {
+          gap: 6px;
+          margin-top: 8px;
+        }
+
+        .quick-replies:not(.stacked) {
+          bottom: -8px;
+          margin: 2px -12px -10px;
+          padding: 8px 12px 10px;
+        }
+
+        .quick-reply {
+          font-size: 15px;
+        }
+      }
+
+      /* Sideways: the answers in two columns */
+      @media (min-width: 600px) and (max-width: 950px) and (max-height: 500px) {
+        .quick-replies.stacked {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
         }
       }
     </style>

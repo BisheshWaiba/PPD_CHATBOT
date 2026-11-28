@@ -30,6 +30,12 @@
   box-sizing: border-box;
 }
 
+/* An iPhone turned sideways would otherwise enlarge some text on its own */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -439,5 +445,60 @@ body[data-require-auth]:not(.auth-ready) {
   .container {
     padding-left: 20px;
     padding-right: 20px;
+  }
+
+  /* Header on a phone: the logo and the account on one line, the pages as equal tabs under them.
+     The chat page has its own bar. */
+  .site-header:not(.chat-topbar) .header-inner {
+    position: relative;
+    gap: 0;
+    padding-top: 12px;
+    padding-bottom: 0;
+  }
+
+  .site-header:not(.chat-topbar) .logo {
+    min-height: 44px;
+    margin-bottom: 8px;
+  }
+
+  .site-header:not(.chat-topbar) :is(.auth-buttons, .profile-section) {
+    position: absolute;
+    top: 12px;
+    right: 20px;
+    gap: 4px;
+  }
+
+  .site-header:not(.chat-topbar) .nav-links {
+    width: 100%;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .site-header:not(.chat-topbar) .nav-link {
+    flex: 1;
+    justify-content: center;
+    min-height: 48px;
+  }
+
+  .logo {
+    gap: 8px;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .logo-text {
+    font-size: 22px;
+  }
+
+  .login-btn,
+  .signup-btn {
+    font-size: 15px;
+  }
+
+  .signup-btn {
+    padding: 0 16px;
   }
 }

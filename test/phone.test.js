@@ -21,3 +21,14 @@ test('where the chat closes its side panel, the helplines stay one tap away', ()
   assert.match(chat, /<aside class="chat-aside" id="chat-help"/);
   assert.match(read('js/pages/chat.js'), /getElementById\('help-toggle'\)/);
 });
+
+test('the chat script and the chat styles mean the same screens by "a phone"', () => {
+  const screens = '(max-width: 600px), (max-width: 950px) and (max-height: 500px)';
+  assert.ok(read('chat.html').includes(`@media ${screens}`), 'the phone styles');
+  assert.ok(read('js/chatbot-client.js').includes(`matchMedia('${screens}')`), 'long replies start at their first line there');
+});
+
+test('a list is only hidden while the buttons that repeat it are there', () => {
+  assert.match(read('chat.html'), /\.message-content:has\(\.quick-replies\) \.option-line\s*\{\s*display:\s*none/);
+  assert.match(read('js/chatbot-client.js'), /labels\.has\(option\[1\]\)\) line\.classList\.add\('option-line'\)/);
+});

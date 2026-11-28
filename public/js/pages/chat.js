@@ -29,4 +29,19 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && body.classList.contains('help-open')) showHelp(false);
   });
+
+  // An iPhone draws its keyboard over the page instead of making the page shorter. While it is
+  // open, fit the chat into what can still be seen, so the message box stays on screen.
+  var app = document.querySelector('.chat-app');
+  var viewport = window.visualViewport;
+  if (viewport) {
+    viewport.addEventListener('resize', function () {
+      var covered = viewport.scale === 1 && window.innerHeight - viewport.height > 120;
+      var wasAtEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 4;
+      app.style.height = covered ? viewport.height + 'px' : '';
+      app.style.minHeight = covered ? '0' : '';
+      if (covered) window.scrollTo(0, 0);
+      if (wasAtEnd) log.scrollTop = log.scrollHeight;
+    });
+  }
 });

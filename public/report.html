@@ -549,6 +549,29 @@
           grid-column: 2;
           justify-self: start;
         }
+
+        /* Buttons the full width of the screen */
+        .report-actions {
+          flex-direction: column;
+          width: 100%;
+        }
+
+        .btn {
+          justify-content: center;
+        }
+
+        .empty-state > .btn {
+          align-self: stretch;
+        }
+
+        .safety-copy {
+          flex-direction: column;
+        }
+
+        .call-btn {
+          flex: 1 1 100%;
+          justify-content: center;
+        }
       }
 
       @media print {

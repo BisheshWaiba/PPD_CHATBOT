@@ -171,6 +171,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 contentDiv.setAttribute('role', 'alert');
             }
             if (extras.actions && extras.actions.length) {
+                // Mark the numbered lines that a button repeats: a phone shows only the button
+                const labels = new Set(extras.actions.map((action) => action.label));
+                contentDiv.querySelectorAll('p').forEach((line) => {
+                    const option = line.textContent.trim().match(/^\d{1,2}[.)]\s+(.+)$/);
+                    if (option && labels.has(option[1])) line.classList.add('option-line');
+                });
                 contentDiv.appendChild(buildQuickReplies(extras.actions, Boolean(extras.isError)));
             }
         }
@@ -197,6 +203,12 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Scroll to bottom immediately
         chatContainer.scrollTop = chatContainer.scrollHeight;
+        // On a phone, a reply taller than the space for it is shown from its first line, so a
+        // question is never left above the screen. (The same screens as the phone styles.)
+        if (!isUser && !isLoading && window.matchMedia('(max-width: 600px), (max-width: 950px) and (max-height: 500px)').matches) {
+            const above = messageDiv.getBoundingClientRect().top - chatContainer.getBoundingClientRect().top - 8;
+            if (above < 0) chatContainer.scrollTop += above;
+        }
 
         // Keep a copy in the person's chat history. The typing dots and the "something went
         // wrong" notice are not part of the conversation.

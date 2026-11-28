@@ -257,6 +257,36 @@
         .msg-user {
           max-width: 90%;
         }
+
+        .transcript {
+          gap: 14px;
+          margin-top: 12px;
+        }
+
+        .msg {
+          gap: 8px;
+        }
+
+        .msg-mark {
+          width: 28px;
+          height: 28px;
+        }
+
+        /* Buttons the full width of the screen */
+        .history-actions {
+          flex-direction: column;
+        }
+
+        .history-actions .pill {
+          justify-content: center;
+        }
+      }
+
+      /* Very narrow phones: the bubbles get the width the picture would take */
+      @media (max-width: 360px) {
+        .msg-mark {
+          display: none;
+        }
       }
     </style>
   </head>

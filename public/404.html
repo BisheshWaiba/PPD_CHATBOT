@@ -84,6 +84,17 @@
       .lost-secondary:hover {
         background: var(--blush);
       }
+
+      @media (max-width: 600px) {
+        .lost-actions {
+          flex-direction: column;
+        }
+
+        .lost-actions a {
+          justify-content: center;
+          min-height: 52px;
+        }
+      }
     </style>
   </head>
   <body>
