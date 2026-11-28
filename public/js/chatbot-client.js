@@ -637,6 +637,8 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!fromAssistant) {
                 // Short pause so the reply feels like someone typing
                 await new Promise((resolve) => setTimeout(resolve, 800));
+                // The guided steps keep answers in this browser: for this account only
+                window.MOMAuth.claimCheckin();
                 response = respondTo(userMessage);
             }
             lastReplyFromAssistant = fromAssistant;

@@ -104,6 +104,7 @@ async function finish() {
 
   // For the report page and the home screen. The same keys the chat writes.
   try {
+    window.MOMAuth.claimCheckin();
     localStorage.setItem('epdsLanguage', language);
     localStorage.setItem('epdsAnswers', JSON.stringify(answers));
     localStorage.setItem('epdsCompletedAt', new Date().toISOString());

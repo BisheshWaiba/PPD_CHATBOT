@@ -10,9 +10,11 @@
   var TOKEN_KEY = 'token';
   var USER_KEY = 'user';
 
-  // What the chat keeps in this browser about a person's check-in. Cleared on logout so
-  // the next person on a shared computer cannot open the results. ("chatSessionId" is an old key
-  // that nothing writes any more; it is cleared for browsers that still have it.)
+  // What the chat and the check-in keep in this browser about a person. Cleared on logout, and
+  // before anyone else can be shown it (claimCheckin below), so the next person on a shared phone
+  // cannot open the results. ("chatSessionId" is an old key that nothing writes any more; it is
+  // cleared for browsers that still have it.)
+  var OWNER_KEY = 'checkinOwner'; // the account that the saved check-in belongs to
   var CHECKIN_KEYS = [
     'chatSessionId', 'childBirthdate', 'epdsAnswers', 'epdsCompletedAt', 'epdsCurrentQuestion',
     'epdsLanguage', 'epdsScore', 'isLessThanTwoWeeks', 'maritalStatus', 'userAge',
@@ -66,11 +68,30 @@
     return !!(getToken() && getUser());
   }
 
+  function removeCheckin() {
+    CHECKIN_KEYS.concat(OWNER_KEY).forEach(function (key) { localStorage.removeItem(key); });
+  }
+
+  // People do not always log out: a sign-in runs out, or the browser is closed. So the saved
+  // check-in is tied to one account, and anything about to show or save one calls this first. If
+  // it belongs to someone other than the person signed in, or nobody can say whose it is, it is
+  // removed. While nobody is signed in it is left for its owner: every page that shows it needs a
+  // sign-in.
+  function claimCheckin(user) {
+    var account = user || (isAuthenticated() ? getUser() : null);
+    if (!account) return;
+    var id = String(account.id || '');
+    if (id && localStorage.getItem(OWNER_KEY) === id) return;
+    removeCheckin();
+    if (id) localStorage.setItem(OWNER_KEY, id);
+  }
+
   function saveSession(token, user, remember) {
     clearSession();
     var storage = remember ? localStorage : sessionStorage;
     storage.setItem(TOKEN_KEY, token);
     storage.setItem(USER_KEY, JSON.stringify(user));
+    claimCheckin(user);
   }
 
   // options.sessionAlreadyEnded: the server has already ended this session (the account was
@@ -89,7 +110,7 @@
       } catch (e) { /* ignore */ }
     }
     clearSession();
-    CHECKIN_KEYS.forEach(function (key) { localStorage.removeItem(key); });
+    removeCheckin();
     window.location.assign(redirectTo || '/');
   }
 
@@ -267,7 +288,39 @@
     }
   });
 
+  // This runs as the page loads, before any page script reads the saved check-in
+  try {
+    claimCheckin();
+  } catch (e) { /* storage is blocked: nothing can have been saved */ }
+
+  /* ---------- A page drawn for someone who has since left ---------- */
+
+  function signedInId() {
+    try {
+      var user = isAuthenticated() ? getUser() : null;
+      return user ? String(user.id) : '';
+    } catch (e) {
+      return ''; // storage is blocked: nobody can be signed in
+    }
+  }
+
+  var shownFor = signedInId();
+  function redrawForSomeoneElse() {
+    if (signedInId() === shownFor) return;
+    document.body.classList.remove('auth-ready'); // a protected page hides until it is checked again
+    window.location.reload();
+  }
+  // Brought back with the Back button, exactly as it was left
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) redrawForSomeoneElse();
+  });
+  // Left open while the sign-in changed in another tab
+  window.addEventListener('storage', function (event) {
+    if (event.key === TOKEN_KEY || event.key === null) redrawForSomeoneElse();
+  });
+
   window.MOMAuth = {
+    claimCheckin: claimCheckin,
     getToken: getToken,
     getUser: getUser,
     isAuthenticated: isAuthenticated,

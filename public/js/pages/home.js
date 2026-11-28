@@ -35,6 +35,7 @@ function showLastCheckIn() {
   let result = null;
   let when = '';
   try {
+    window.MOMAuth.claimCheckin();
     result = checkInSummary(JSON.parse(localStorage.getItem('epdsAnswers')));
     const date = new Date(localStorage.getItem('epdsCompletedAt') || '');
     if (!Number.isNaN(date.getTime())) when = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });

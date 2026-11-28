@@ -49,6 +49,13 @@ Open http://localhost:8004. If MongoDB is not reachable in development, accounts
   server to end that token, so a copy of it stops working at once. Only that sign-in ends: the
   same account's other devices stay signed in. Ended tokens are remembered in the user store
   until they would have expired anyway (so they survive a restart).
+- **Shared phones:** the check-in answers kept in the browser belong to one account (noted as
+  `checkinOwner`). Anything that shows or saves them first calls `MOMAuth.claimCheckin()`, which
+  removes them if a different account is signed in, or if nobody can say whose they are. That covers
+  someone who never logged out (the sign-in ran out, or the browser was closed). A page brought back
+  with the Back button, or left open while the sign-in changed in another tab, is loaded again. While
+  a sign-in is still valid, whoever holds the phone is signed in as that person: only logging out
+  ends that.
 - **Content-Security-Policy:** every response carries one. Scripts may only come from this
   site and never inline, so put page code in a file under `public/js/` (see `public/js/pages/`)
   and not in a `<script>` block or an `onclick=""` attribute: the browser will refuse it.
