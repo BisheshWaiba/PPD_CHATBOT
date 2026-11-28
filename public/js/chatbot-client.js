@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', function() {
         actions.forEach((action) => {
             const button = document.createElement('button');
             button.type = 'button';
-            button.className = 'quick-reply';
+            button.className = action.primary ? 'quick-reply is-primary' : 'quick-reply';
             button.textContent = action.label;
             button.addEventListener('click', (event) => {
                 if (isProcessing) return;
@@ -165,6 +165,10 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
         
+        // The same screens as the phone styles in chat.html
+        const onPhone = window.matchMedia('(max-width: 600px), (max-width: 950px) and (max-height: 500px)').matches;
+        let replies = null;
+
         if (!isUser && !isLoading) {
             if (extras.isError) {
                 messageDiv.classList.add('message-error');
@@ -177,11 +181,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     const option = line.textContent.trim().match(/^\d{1,2}[.)]\s+(.+)$/);
                     if (option && labels.has(option[1])) line.classList.add('option-line');
                 });
-                contentDiv.appendChild(buildQuickReplies(extras.actions, Boolean(extras.isError)));
+                replies = buildQuickReplies(extras.actions, Boolean(extras.isError));
             }
         }
 
         messageDiv.appendChild(contentDiv);
+        // The answers go inside the bubble, or on a phone under it, the full width of the screen
+        if (replies) (onPhone ? messageDiv : contentDiv).appendChild(replies);
 
         // For user messages, add avatar at the end
         if (isUser) {
@@ -204,8 +210,8 @@ document.addEventListener('DOMContentLoaded', function() {
         // Scroll to bottom immediately
         chatContainer.scrollTop = chatContainer.scrollHeight;
         // On a phone, a reply taller than the space for it is shown from its first line, so a
-        // question is never left above the screen. (The same screens as the phone styles.)
-        if (!isUser && !isLoading && window.matchMedia('(max-width: 600px), (max-width: 950px) and (max-height: 500px)').matches) {
+        // question is never left above the screen
+        if (!isUser && !isLoading && onPhone) {
             const above = messageDiv.getBoundingClientRect().top - chatContainer.getBoundingClientRect().top - 8;
             if (above < 0) chatContainer.scrollTop += above;
         }
@@ -250,7 +256,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Display the improved welcome and consent message with hand wave emoji
         addMessage("Hi there! 👋\n\nThank you for being here. Before we start, please take a moment to review:\n\nThis chatbot provides mental health support and helpful information for mothers after childbirth.\n\n This is not a substitute for professional help. If you're in crisis, please reach out to a healthcare provider.\n\nI can only help with postpartum wellbeing, so I won't be able to answer other questions.\n\nYour chats are saved to your account so you can look back at them later. You can delete them any time from History.\n\n" + (assistantOn ? "When we talk freely, an AI model writes my replies. It sees your latest messages, which are sent to the AI provider (Anthropic) to do that, so please don't share your full name, phone number or address.\n\n" : "") + "If you're okay with this, type 'continue' to begin chatting. 💬", false, false, {
-            actions: [{ label: 'Continue', run: () => handleUserMessage('continue', 'Continue') }]
+            actions: [{ label: 'Continue', primary: true, run: () => handleUserMessage('continue', 'Continue') }]
         });
         conversationState = 'AWAITING_CONTINUE';
         window.conversationState = conversationState;
@@ -565,11 +571,14 @@ document.addEventListener('DOMContentLoaded', function() {
             return [...areas.map((option) => send(String(option.number), option.label)), send('exit', 'Back to menu')];
         }
         if (numbered.length) {
-            const options = numbered.map((option) => send(String(option.number), option.label));
+            // A phone highlights one suggested next step: taking the check-in, first in the menu.
+            // Answers to questions about her are never highlighted, so none is nudged.
+            const checkIn = ['english', 'nepali'].map((language) => numberedOptions(replyFor('menu', language))[0]?.label);
+            const options = numbered.map((option) => ({ ...send(String(option.number), option.label), primary: checkIn.includes(option.label) }));
             if (conversationState === 'IN_PREGNANCY_INFO') options.push(send('menu', 'Back to menu'));
             return options;
         }
-        if (conversationState === 'AWAITING_CONTINUE') return [send('continue', 'Continue')];
+        if (conversationState === 'AWAITING_CONTINUE') return [{ ...send('continue', 'Continue'), primary: true }];
         if (conversationState === 'BIRTH_TIMING_RESPONSE') return [send('yes', 'Yes'), send('no', 'No')];
         return [];
     }

@@ -4,8 +4,9 @@ document.addEventListener('DOMContentLoaded', function () {
     window.location.reload();
   });
 
-  // Phones and tablets: show the help panel in place of the conversation, and go back again
-  var toggle = document.getElementById('help-toggle');
+  // Phones and tablets: show the help panel in place of the conversation, and go back again.
+  // A tablet opens it from the help bar, a phone from the Help button at the top.
+  var toggles = document.querySelectorAll('[aria-controls="chat-help"]');
   var body = document.querySelector('.chat-body');
   var log = document.querySelector('.chat-container');
   var scrolled = 0;
@@ -18,13 +19,16 @@ document.addEventListener('DOMContentLoaded', function () {
       atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 4;
     }
     body.classList.toggle('help-open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.querySelector('.help-toggle-more').textContent = open ? 'Back to the chat' : 'All helplines and tips';
+    toggles.forEach(function (toggle) { toggle.setAttribute('aria-expanded', String(open)); });
+    document.querySelector('.help-toggle-more').textContent = open ? 'Back to the chat' : 'All helplines and tips';
+    document.querySelector('.chat-help-label').textContent = open ? 'Close' : 'Help';
     if (!open) log.scrollTop = atEnd ? log.scrollHeight : scrolled;
   }
 
-  toggle.addEventListener('click', function () {
-    showHelp(!body.classList.contains('help-open'));
+  toggles.forEach(function (toggle) {
+    toggle.addEventListener('click', function () {
+      showHelp(!body.classList.contains('help-open'));
+    });
   });
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && body.classList.contains('help-open')) showHelp(false);

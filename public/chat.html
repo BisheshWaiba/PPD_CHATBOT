@@ -536,61 +536,87 @@
         }
       }
 
-      /* Phones, upright or sideways */
+      /* Only a phone shows these (below) */
+      .chat-back,
+      .chat-help-button,
+      .phone-only {
+        display: none;
+      }
+
+      /* Phones, upright or sideways: the chat as an app screen */
       @media (max-width: 600px), (max-width: 950px) and (max-height: 500px) {
         .chat-app {
-          position: relative;
           min-height: 0;
         }
 
-        /* One bar for everything: the logo, History, New check-in and the account */
-        .chat-topbar .header-inner {
-          flex-wrap: nowrap;
-          gap: 8px;
-          min-height: 60px;
-          padding: 8px 12px;
-        }
-
-        .chat-topbar .logo-mark {
-          width: 32px;
-          height: 32px;
-        }
-
-        .chat-topbar .logo-text {
-          font-size: 22px;
-        }
-
-        /* The page links are one tap away through the logo, and this page is the assistant */
-        .chat-topbar .nav-link {
+        /* One bar of its own (back, the name, New, Help) in place of the site header, the help
+           bar and the note under the message box */
+        .chat-topbar,
+        .help-bar,
+        .chat-note,
+        .wide-only,
+        #chat-history {
           display: none;
         }
 
-        /* The two chat buttons move up into the bar, beside the account */
-        .chat-head {
-          position: absolute;
-          top: 8px;
-          right: 64px;
-          padding: 0;
-          border: 0;
+        .phone-only {
+          display: inline;
         }
 
-        /* The title is still read out by screen readers */
+        .chat-head {
+          flex-wrap: nowrap;
+          justify-content: flex-start;
+          gap: 4px;
+          padding: 10px 12px 10px 4px;
+          background: var(--surface);
+        }
+
+        .chat-back {
+          display: flex;
+          flex: none;
+          align-items: center;
+          justify-content: center;
+          width: 44px;
+          height: 44px;
+        }
+
+        .chat-back .icon {
+          width: 24px;
+          height: 24px;
+        }
+
         .chat-head-id {
-          position: absolute;
-          width: 1px;
-          height: 1px;
-          overflow: hidden;
-          clip: rect(0 0 0 0);
+          flex: 1;
+          min-width: 0;
+          gap: 8px;
+        }
+
+        .chat-head-mark {
+          flex: none;
+          width: 40px;
+          height: 40px;
+        }
+
+        .chat-head h1 {
+          font-size: 19px;
+        }
+
+        .chat-head p {
+          font-size: 12px;
+          line-height: 1.3;
+          color: var(--muted);
         }
 
         .chat-head-actions {
-          gap: 8px;
+          flex: none;
+          gap: 6px;
         }
 
         .new-chat {
           justify-content: center;
           width: 44px;
           padding: 0;
+          border-color: var(--line);
         }
 
         .new-chat-label {
@@ -601,29 +627,76 @@
           clip: rect(0 0 0 0);
         }
 
-        .help-bar {
-          padding: 6px 12px;
+        .chat-help-button {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          min-height: 44px;
+          padding: 0 14px;
+          border: 0;
+          border-radius: 999px;
+          background: var(--blush);
+          color: var(--berry-dark);
+          font-size: 14px;
+          font-weight: 700;
+          cursor: pointer;
         }
 
+        .chat-help-button .icon {
+          width: 18px;
+          height: 18px;
+        }
+
+        /* Messages */
         .chat-container {
-          gap: 14px;
-          padding: 14px 12px;
+          gap: 10px;
+          padding: 12px 16px;
           overscroll-behavior: contain;
         }
 
+        /* A short conversation sits at the bottom, near the message box */
+        .chat-container::before {
+          content: 'Today';
+          align-self: center;
+          margin-top: auto;
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--muted);
+        }
+
         .message {
+          flex-direction: column;
           gap: 8px;
         }
 
-        .bot-message .message-avatar {
-          width: 28px;
-          height: 28px;
+        .bot-message {
+          align-self: stretch;
+          max-width: 100%;
+        }
+
+        .user-message {
+          align-items: flex-end;
+          max-width: 85%;
+        }
+
+        .message .message-avatar {
+          display: none;
         }
 
         .message-content {
-          padding: 12px 14px;
+          padding: 12px 16px;
           font-size: 16px;
           line-height: 1.45;
+        }
+
+        .bot-message .message-content {
+          max-width: 92%;
+          border-radius: 20px 20px 20px 6px;
+        }
+
+        .user-message .message-content {
+          padding: 10px 18px;
+          border-radius: 20px 20px 6px 20px;
         }
 
         .message-content p {
@@ -634,89 +707,174 @@
           margin-bottom: 0;
         }
 
-        .user-message {
-          max-width: 85%;
-        }
-
         /* The answer buttons say the same as the numbered list above them, so show them once.
            The list comes back when the buttons go. */
-        .message-content:has(.quick-replies) .option-line {
+        .message:has(.quick-replies) .option-line {
           display: none;
         }
 
+        /* Answers: under the bubble, the full width of the screen */
         .quick-replies {
-          margin-top: 10px;
+          align-self: stretch;
+          margin-top: 0;
+        }
+
+        .quick-reply {
+          display: flex;
+          flex: 1 1 0;
+          align-items: center;
+          gap: 12px;
+          min-height: 48px;
+          padding: 8px 18px;
+          border-radius: 18px;
+          font-size: 15px;
+        }
+
+        .quick-replies.stacked .quick-reply {
+          flex: none;
+        }
+
+        /* A pair such as Yes / No: the word in the middle of each button */
+        .quick-replies:not(.stacked) .quick-reply:not(.is-primary) {
+          justify-content: center;
+        }
+
+        /* The one suggested next step. Never used for the answers to a question about her. */
+        .quick-reply.is-primary {
+          background: var(--berry);
+          color: #FFFFFF;
+          font-weight: 700;
+        }
+
+        .quick-reply.is-primary::after {
+          content: '';
+          flex: none;
+          width: 8px;
+          height: 8px;
+          margin-left: auto;
+          border-top: 2.5px solid;
+          border-right: 2.5px solid;
+          transform: rotate(45deg);
         }
 
         /* One or two short answers (Continue, Yes / No) stay in sight under a long message */
         .quick-replies:not(.stacked) {
           position: sticky;
-          bottom: -14px;
-          margin: 4px -14px -12px;
-          padding: 10px 14px 12px;
+          bottom: -12px;
+          margin-bottom: -4px;
+          padding: 8px 0 4px;
+          background: var(--ground);
+        }
+
+        /* Message box */
+        .chat-composer {
+          padding: 10px 12px 12px;
           border-top: 1px solid var(--line);
-          border-radius: 0 0 21px 21px;
           background: var(--surface);
         }
 
-        .chat-composer {
-          padding: 8px 12px 10px;
+        .chat-input {
+          padding: 0;
+          border: 0;
+          border-radius: 0;
+          background: transparent;
         }
 
-        .chat-input {
-          padding: 4px 4px 4px 18px;
+        .chat-input:focus-within {
+          outline: none;
         }
 
         .chat-input input {
-          height: 44px;
+          padding: 0 18px;
+          border: 1.5px solid #8E7A98;
+          border-radius: 999px;
+          background: var(--surface);
           font-size: 16px;
         }
 
-        .chat-input button {
-          width: 44px;
-          height: 44px;
+        .chat-input input:focus-visible {
+          border-color: var(--berry);
+          outline: 2px solid var(--berry);
+          outline-offset: -1px;
         }
 
-        .chat-note {
-          margin-top: 6px;
-          font-size: 12px;
-          line-height: 1.35;
+        /* The help panel, laid out as a screen of big buttons to call */
+        .chat-body.help-open .help-card {
+          gap: 0;
+          padding: 0;
+          background: transparent;
+        }
+
+        .chat-body.help-open .help-card h2 {
+          padding: 20px 20px 8px;
+          border-radius: 24px 24px 0 0;
+          background: var(--blush);
+          font-size: 28px;
+        }
+
+        .chat-body.help-open .help-card > p {
+          padding: 0 20px 20px;
+          border-radius: 0 0 24px 24px;
+          background: var(--blush);
+          font-size: 16px;
+        }
+
+        .help-list {
+          gap: 10px;
+          margin-top: 12px;
+        }
+
+        .help-link {
+          padding: 16px 18px;
+          border-radius: 24px;
+        }
+
+        .help-link:first-child {
+          background: var(--berry);
+          color: #FFFFFF;
+        }
+
+        .help-link:first-child .help-number {
+          font-family: var(--display);
+          font-size: 32px;
+        }
+
+        .help-link:first-child .help-name {
+          color: #FFFFFF;
         }
       }
 
-      /* Very narrow phones: the bubbles get the width the picture would take */
-      @media (max-width: 360px) {
-        .bot-message .message-avatar {
+      /* Narrow phones: the name needs the room the picture would take */
+      @media (max-width: 380px) {
+        .chat-head-mark {
           display: none;
+        }
+
+        .chat-head-id {
+          padding-left: 4px;
         }
       }
 
       /* Not much height (a small phone, a phone sideways, the keyboard open): the questions and
-         their answers come first. The welcome message says what the note under the box says. */
-      @media (max-width: 950px) and (max-height: 600px) {
-        .chat-note {
-          display: none;
-        }
-
-        .chat-topbar .header-inner {
-          min-height: 52px;
-          padding-top: 4px;
-          padding-bottom: 4px;
-        }
-
+         their answers come first */
+      @media (max-width: 600px) and (max-height: 600px), (max-width: 950px) and (max-height: 500px) {
         .chat-head {
-          top: 4px;
-        }
-
-        .help-bar {
-          padding-top: 4px;
-          padding-bottom: 4px;
+          padding-top: 6px;
+          padding-bottom: 6px;
         }
 
         .chat-container {
-          gap: 10px;
+          gap: 8px;
           padding-top: 8px;
           padding-bottom: 8px;
+        }
+
+        .chat-container::before {
+          content: none;
+        }
+
+        .chat-container > :first-child {
+          margin-top: auto;
         }
 
         .message-content {
@@ -725,24 +883,34 @@
         }
 
         /* The hint under a list of answers, such as how to go back */
-        .message-content:has(.quick-replies) .option-line ~ p:not(.option-line) {
+        .message:has(.quick-replies) .option-line ~ p:not(.option-line) {
           font-size: 13px;
           color: var(--muted);
         }
 
         .quick-replies {
           gap: 6px;
-          margin-top: 8px;
+        }
+
+        .quick-reply {
+          min-height: 44px;
         }
 
         .quick-replies:not(.stacked) {
           bottom: -8px;
-          margin: 2px -12px -10px;
-          padding: 8px 12px 10px;
         }
 
-        .quick-reply {
-          font-size: 15px;
+        .chat-composer {
+          padding: 6px 12px 8px;
+        }
+
+        .chat-input input {
+          height: 44px;
+        }
+
+        .chat-input button {
+          width: 44px;
+          height: 44px;
         }
       }
 
@@ -763,6 +931,7 @@
         <circle cx="18" cy="18" r="8.5" fill="none" stroke="#FCE3D0" stroke-width="3"/>
         <circle cx="18" cy="18" r="2.8" fill="#FCE3D0"/>
       </symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
       <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
       <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
@@ -796,11 +965,12 @@
       <div class="chat-body">
         <main class="chat-main">
           <div class="chat-head">
+            <a href="/" class="chat-back" aria-label="Back to home"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></a>
             <div class="chat-head-id">
               <svg class="chat-head-mark" aria-hidden="true"><use href="#mom-mark"/></svg>
               <div>
-                <h1>Postpartum Care Assistant</h1>
-                <p>I'm here to help with your health concerns</p>
+                <h1><span class="wide-only">Postpartum Care Assistant</span><span class="phone-only">Sutkeri</span></h1>
+                <p><span class="wide-only">I'm here to help with your health concerns</span><span class="phone-only">Not a substitute for medical care</span></p>
               </div>
             </div>
             <div class="chat-head-actions">
@@ -811,6 +981,10 @@
               <button type="button" class="new-chat" id="new-chat">
                 <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
                 <span class="new-chat-label">New check-in</span>
+              </button>
+              <button type="button" class="chat-help-button" aria-expanded="false" aria-controls="chat-help">
+                <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+                <span class="chat-help-label">Help</span>
               </button>
             </div>
           </div>

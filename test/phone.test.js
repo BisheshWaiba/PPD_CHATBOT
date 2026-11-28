@@ -20,7 +20,10 @@ test('where the chat closes its side panel, the helplines stay one tap away', ()
   assert.match(chat, /<a href="tel:1166" class="help-call">/);
   assert.match(chat, /id="help-toggle" aria-expanded="false" aria-controls="chat-help"/);
   assert.match(chat, /<aside class="chat-aside" id="chat-help"/);
-  assert.match(read('js/pages/chat.js'), /getElementById\('help-toggle'\)/);
+  // A phone has no help bar: its Help button is in the chat's own top bar, and opens the same panel
+  assert.match(chat, /<button type="button" class="chat-help-button" aria-expanded="false" aria-controls="chat-help">/);
+  assert.match(chat, /\.chat-help-button\s*\{\s*display:\s*inline-flex/);
+  assert.match(read('js/pages/chat.js'), /querySelectorAll\('\[aria-controls="chat-help"\]'\)/);
 });
 
 test('the chat script and the chat styles mean the same screens by "a phone"', () => {
@@ -78,6 +81,6 @@ test('the result on the home screen: only a finished check-in, flagged like the 
 });
 
 test('a list is only hidden while the buttons that repeat it are there', () => {
-  assert.match(read('chat.html'), /\.message-content:has\(\.quick-replies\) \.option-line\s*\{\s*display:\s*none/);
+  assert.match(read('chat.html'), /\.message:has\(\.quick-replies\) \.option-line\s*\{\s*display:\s*none/);
   assert.match(read('js/chatbot-client.js'), /labels\.has\(option\[1\]\)\) line\.classList\.add\('option-line'\)/);
 });
