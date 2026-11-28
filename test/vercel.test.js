@@ -145,10 +145,42 @@ test('the clean-up address only answers to Vercel\'s secret', async () => {
 
 // --- The function itself ----------------------------------------------------------------------
 
+const restore = saved => {
+  for (const [name, value] of Object.entries(saved)) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
+};
+
+// No database: the connection is stood in for, to see which address it is given
+test('the address added by Vercel\'s MongoDB integration is used when MONGO_URI is not set', async () => {
+  const { default: mongoose } = await import('mongoose');
+  const saved = { NODE_ENV: process.env.NODE_ENV, MONGO_URI: process.env.MONGO_URI, MONGODB_URI: process.env.MONGODB_URI };
+  const connect = mongoose.connect;
+  const asked = [];
+  mongoose.connect = async uri => { asked.push(uri); throw new Error('stand-in: no database here'); };
+  process.env.NODE_ENV = 'production';
+  process.env.MONGO_URI = ''; // empty, not removed, so that a local .env cannot fill it in
+  process.env.MONGODB_URI = 'mongodb://integration.invalid/a';
+  const { default: handler } = await import('../api/index.js');
+  const server = await serve(handler);
+  try {
+    await fetch(`${server.base}/healthz`);
+    process.env.MONGO_URI = 'mongodb://own.invalid/b';
+    await fetch(`${server.base}/healthz`);
+    assert.deepEqual(asked, ['mongodb://integration.invalid/a', 'mongodb://own.invalid/b'], 'your own setting comes first');
+  } finally {
+    mongoose.connect = connect;
+    await server.close();
+    restore(saved);
+  }
+});
+
 test('with no database, the function says so, and tries again on the next visit', { timeout: 30000 }, async () => {
-  const saved = { NODE_ENV: process.env.NODE_ENV, MONGO_URI: process.env.MONGO_URI, AUTH_STORE: process.env.AUTH_STORE };
+  const saved = { NODE_ENV: process.env.NODE_ENV, MONGO_URI: process.env.MONGO_URI, MONGODB_URI: process.env.MONGODB_URI, AUTH_STORE: process.env.AUTH_STORE };
   process.env.NODE_ENV = 'production';
   process.env.MONGO_URI = '';
+  process.env.MONGODB_URI = '';
   delete process.env.AUTH_STORE;
   const { default: handler } = await import('../api/index.js');
   const server = await serve(handler);
@@ -165,10 +197,7 @@ test('with no database, the function says so, and tries again on the next visit'
     }
   } finally {
     await server.close();
-    for (const [name, value] of Object.entries(saved)) {
-      if (value === undefined) delete process.env[name];
-      else process.env[name] = value;
-    }
+    restore(saved);
   }
 });
 

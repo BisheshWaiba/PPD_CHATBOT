@@ -125,7 +125,7 @@ Set these on the host, never in the code and never in git.
 | Name | | Notes |
 |---|---|---|
 | `NODE_ENV` | required | `production` |
-| `MONGO_URI` | required | from section 3 |
+| `MONGO_URI` | required | from section 3. On Vercel, the `MONGODB_URI` added by its MongoDB integration is used instead when this is unset |
 | `JWT_SECRET` | required | at least 32 random characters. Make one with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. Changing it signs everyone out |
 | `APP_URL` | required | the public address, for example `https://sutkeri.example.com`. Emails and the redirect to HTTPS use it |
 | `TRUST_PROXY` | required behind a proxy | `true`. Almost every host is one. Without it, every visitor looks like the same address and the sign-in limits count everybody together |
@@ -164,6 +164,16 @@ build command or start command to enter.
    only protection).
 7. Deploy, then run `npm run check:deploy -- https://your-address` (section 7).
 8. Add your domain under the project's **Domains**. Vercel provides HTTPS.
+
+**Or create the database from inside Vercel** (instead of steps 5 and 6): add the **MongoDB Atlas**
+integration from the Vercel Marketplace, create a cluster, and connect it to the project, for
+**Production only** if it asks. It adds `MONGODB_URI`, which the app uses on Vercel when
+`MONGO_URI` is not set, and allows `0.0.0.0/0` for you. Know that:
+
+- **Removing the integration deletes the database.**
+- The database user it makes can read and write every database in that cluster, more than section
+  3 asks for. Keep nothing else there.
+- A free cluster is for trying the site out. Check its backups before real people use it.
 
 What is different on Vercel:
 

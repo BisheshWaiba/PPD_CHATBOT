@@ -17,7 +17,9 @@ let app;
 let connecting = null;
 
 function connect() {
-  connecting ||= connectDB(process.env.MONGO_URI, { maxPoolSize: 10 }).then(connected => {
+  // MONGODB_URI is the name Vercel's MongoDB Atlas integration adds by itself
+  const address = process.env.MONGO_URI || process.env.MONGODB_URI;
+  connecting ||= connectDB(address, { maxPoolSize: 10 }).then(connected => {
     // Without a database, production signs nobody in (it never falls back to the local file)
     initUserStore({ mongoConnected: connected });
     if (!connected) connecting = null; // try again on the next request
