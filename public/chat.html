@@ -446,20 +446,111 @@
         color: var(--on-dark-soft);
       }
 
+      /* Help bar: only where the side panel is closed (below) */
+      .help-bar {
+        display: none;
+      }
+
       /* Responsive */
       @media (max-width: 900px) {
         .chat-aside {
           display: none;
         }
+
+        .help-bar {
+          flex: none;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 8px 16px;
+          background: var(--blush);
+        }
+
+        .help-toggle {
+          flex: 1;
+          min-width: 0;
+          min-height: 44px;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          padding: 0;
+          border: 0;
+          background: transparent;
+          color: var(--ink);
+          text-align: left;
+          cursor: pointer;
+        }
+
+        .help-toggle-title {
+          font-size: 15px;
+          font-weight: 700;
+        }
+
+        .help-toggle-more {
+          font-size: 13px;
+          text-decoration: underline;
+        }
+
+        .help-call {
+          flex: none;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          min-height: 44px;
+          padding: 0 16px;
+          border-radius: 999px;
+          background: var(--ink);
+          color: var(--on-dark);
+          font-size: 15px;
+          font-weight: 700;
+        }
+
+        .help-call .icon {
+          width: 16px;
+          height: 16px;
+        }
+
+        /* Opened: the side panel takes the place of the messages and the message box */
+        .chat-body.help-open {
+          flex-direction: column;
+        }
+
+        .chat-body.help-open .chat-main {
+          flex: none;
+        }
+
+        .chat-body.help-open :is(.chat-container, .chat-composer) {
+          display: none;
+        }
+
+        .chat-body.help-open .chat-aside {
+          display: flex;
+          flex: 1;
+          gap: 24px;
+          padding: 20px 16px;
+          border-left: 0;
+        }
+
+        .chat-body.help-open .help-card {
+          order: -1;
+        }
       }
 
       @media (max-width: 600px) {
+        .chat-app {
+          min-height: 480px;
+        }
+
+        /* One row, so the account menu has room to open on a narrow phone */
         .chat-topbar .header-inner {
+          flex-wrap: nowrap;
+          gap: 12px;
+          min-height: 64px;
           padding: 8px 16px;
         }
 
-        .chat-topbar .header-inner {
-          min-height: 64px;
+        .chat-topbar .nav-links {
+          flex-wrap: nowrap;
         }
 
         .chat-topbar .nav-link:not(.active) {
@@ -582,6 +673,15 @@
             </div>
           </div>
 
+          <!-- Phones and tablets: the side panel is closed there, so help stays one tap away -->
+          <div class="help-bar">
+            <button type="button" class="help-toggle" id="help-toggle" aria-expanded="false" aria-controls="chat-help">
+              <span class="help-toggle-title">Need help now?</span>
+              <span class="help-toggle-more">All helplines and tips</span>
+            </button>
+            <a href="tel:1166" class="help-call"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Call 1166</a>
+          </div>
+
           <!-- Messages are added here by /js/chatbot-client.js -->
           <div class="chat-container" role="log" aria-live="polite" aria-label="Conversation"></div>
 
@@ -597,7 +697,7 @@
           </div>
         </main>
 
-        <aside class="chat-aside" aria-label="Help and tips">
+        <aside class="chat-aside" id="chat-help" aria-label="Help and tips">
           <section class="tips">
             <h2>Tips</h2>
             <ul>

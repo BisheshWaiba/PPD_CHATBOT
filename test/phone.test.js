@@ -1,0 +1,23 @@
+// What a phone gets. Run with: npm test
+//
+// These read the page files, so they only catch something being removed. How it looks and works
+// on a small screen still needs a browser.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
+const read = file => fs.readFileSync(path.join(publicDir, file), 'utf8');
+
+test('where the chat closes its side panel, the helplines stay one tap away', () => {
+  const chat = read('chat.html');
+  const small = chat.slice(chat.indexOf('@media (max-width: 900px)'), chat.indexOf('@media (max-width: 600px)'));
+  assert.match(small, /\.help-bar\s*\{[^}]*display:\s*flex/, 'the help bar shows where the panel is hidden');
+  assert.match(small, /\.chat-body\.help-open \.chat-aside\s*\{[^}]*display:\s*flex/, 'and the panel can be opened');
+  assert.match(chat, /<a href="tel:1166" class="help-call">/);
+  assert.match(chat, /id="help-toggle" aria-expanded="false" aria-controls="chat-help"/);
+  assert.match(chat, /<aside class="chat-aside" id="chat-help"/);
+  assert.match(read('js/pages/chat.js'), /getElementById\('help-toggle'\)/);
+});
